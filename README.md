@@ -2,14 +2,17 @@
 
 SenEye is a market intelligence dashboard for Jordan's public-sector IT tenders, built for Seniors IT. It reads JONEPS data (2025–26, with competitor history since 2018) and shows:
 
-- Headline figures for in-scope tenders, awarded value, buying entities and Seniors IT bids
-- A renewal radar of licences and support contracts expected to come up in the next 12 months
-- Awarded value by solution area
-- Seniors IT's own bid record on JONEPS
-- Entity coverage, competitors and each entity's installed base
-- The latest in-scope tenders
+- A top bar that jumps to each section and highlights the one in view, with the account manager filter
+- Headline figures for in-scope tenders, awarded value, buying entities, Seniors IT bids and renewals due
+- A renewal radar: renewals per month for the next 12 months, and the contracts behind them
+- The market: tenders published per month (core and adjacent), and awarded value and tender counts by solution area
+- Seniors IT's own bid record on JONEPS, with won, lost and pending counts
+- Top entities by awarded value, and which entities have core tenders but no Seniors IT bid
+- Competitors by value won, entities' installed base, and every in-scope tender
 
-Every section can be filtered by account manager. The selection is kept in the page address (`?am=...`), so a link opens on the same view.
+Each table can be searched, sorted by clicking a column, filtered, and expanded with Show more. Clicking a tender number copies it. If a data file gains a `joneps_url` column with a `https://www.joneps.gov.jo/` address, the tender number becomes a link to it.
+
+The account manager filter applies to the headline figures, renewals, market charts, entities, installed base and tenders. The selection is kept in the page address (`?am=...`), so a link opens on the same view.
 
 ## Live site
 
