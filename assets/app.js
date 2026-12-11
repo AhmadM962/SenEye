@@ -49,16 +49,16 @@
     const bids = t.filter((r) => r.seniors_it === 'bid' || r.seniors_it === 'won').length;
     const value = Math.round(t.reduce((s, r) => s + (parseFloat(r.awarded_value) || 0), 0));
     const entities = new Set(t.map((r) => r.entity)).size;
-    const part = t.length ? Math.round((bids / t.length) * 1000) / 10 : 0;
+    const opened = t.filter((r) => String(r.bidders ?? '').trim() !== '').length;
     setText('k_tenders', fmtInt(t.length));
     setText('k_entities', fmtInt(entities));
     setText('k_value', fmtJod(value));
-    setText('k_bids', fmtInt(bids));
+    setText('k_ren', fmtInt(due.length));
     setText('t_tenders', fmtInt(t.length));
     setText('t_value', short(value));
     setText('t_entities', fmtInt(entities));
     setText('t_bids', fmtInt(bids));
-    setText('t_part', String(part));
+    setText('t_open', fmtInt(opened));
     setText('t_ren', fmtInt(due.length));
     setText('t_renp', fmtInt(due.filter((r) => isTrue(r.partner_brand)).length));
   }
