@@ -2,9 +2,9 @@
 
 SenEye is a market intelligence dashboard for Jordan's public-sector IT tenders, built for Seniors IT. It reads JONEPS data (2025–26, with competitor history since 2018) and shows:
 
-- A top bar that jumps to each section and highlights the one in view, with the account manager filter
-- Headline figures for in-scope tenders, awarded value, buying entities, Seniors IT bids and renewals due
-- Five things for sales: one takeaway from each insight section, linked to it
+- A top bar that jumps to each section and highlights the one in view, with the account manager filter and a light/dark theme button
+- A headline banner with the figures for in-scope tenders, awarded value, buying entities, Seniors IT bids and renewals due
+- Five things for sales: a card per insight section with its headline figure and one sentence, linked to the section
 - A renewal radar: renewals per month for the next 12 months, and the contracts behind them
 - Competition: how many companies bid, low-competition tenders, and which buyers are slow to award or cancel often
 - Pricing: how far below the other bids winners price, winning unit price against rivals by brand, and a searchable price book of awarded items
@@ -14,6 +14,10 @@ SenEye is a market intelligence dashboard for Jordan's public-sector IT tenders,
 - The market: tenders published per month (core and adjacent), and awarded value and tender counts by solution area
 - Top entities by awarded value, and which entities have core tenders but no Seniors IT bid
 - Competitors by value won, entities' installed base, and every in-scope tender
+
+Each section opens with a one-sentence takeaway and its charts; the method notes sit behind "About this data" and the tables behind a "Show …" button, so the page reads as summary first, detail on demand. Every chart title has a (?) that explains how to read the chart, on hover or tap.
+
+The page follows the device's light or dark setting until someone presses the theme button; that choice is then remembered in the browser.
 
 Each table can be searched, sorted by clicking a column, filtered, and expanded with Show more. Each tender number links to the tender's page on JONEPS; where the data has no link, clicking the number copies it.
 

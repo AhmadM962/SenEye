@@ -56,6 +56,7 @@
   const TS = new Map();
   function table(mountId, cfg) {
     const mount = document.getElementById(mountId);
+    document.querySelectorAll(`[data-count="${mountId}"]`).forEach((c) => { c.textContent = fmtInt(cfg.rows.length); });
     const pageSize = cfg.pageSize || 10;
     const st = TS.get(mountId) || { q: '', sortKey: cfg.sort ? cfg.sort.key : null, dir: cfg.sort ? cfg.sort.dir : 1, shown: pageSize, f: {} };
     TS.set(mountId, st);
@@ -462,6 +463,8 @@
 
   // ---------- sections ----------
   let D = null;
+  const TAKE = {};   // the takeaway sentence for each section
+  const STAT = {};   // the headline figure for each sales-insight card: [figure, what it counts]
 
   function drawKpis() {
     const t = byAm(D.tenders);
@@ -495,6 +498,16 @@
       const i = idx.get(+d3.utcMonth.floor(utc(r.expected_tender)));
       if (i == null) continue;
       months[i][isTrue(r.partner_brand) ? 'partner' : 'other'] += 1; months[i].list.push(r);
+    }
+    {
+      const partner = rows.filter((r) => isTrue(r.partner_brand)).length;
+      const busiest = [...months].sort((a, b) => (b.partner + b.other) - (a.partner + a.other))[0];
+      const overdue = rows.filter((r) => utc(r.expected_tender).getTime() < now).length;
+      say('take_renewals', rows.length
+        ? [`${fmtInt(rows.length)} contracts should come up for renewal in the next 12 months, ${fmtInt(partner)} of them on Seniors IT partner brands.`,
+          busiest && busiest.partner + busiest.other > 0 ? ` The busiest month is ${monthYear(busiest.key)}, with ${busiest.partner + busiest.other}.` : '',
+          overdue ? ` ${overdue} look already due, so the buyer may be preparing the tender now.` : '']
+        : ['No renewals expected in the next 12 months for this selection.']);
     }
     legend('ren_legend', [['s1', 'Seniors IT partner brand'], ['s2', 'Other brand']]);
     columns('ren_chart', months, [{ key: 'partner', cls: 's1' }, { key: 'other', cls: 's2' }], {
@@ -552,6 +565,15 @@
       o.value += parseFloat(r.awarded_value) || 0; o.tenders += 1; if (r.fit === 'core') o.core += 1; m.set(k, o);
     }
     const areas = [...m.values()].map((o) => ({ ...o, value: Math.round(o.value) }));
+    {
+      const topV = [...areas].sort((a, b) => b.value - a.value)[0];
+      const topN = [...areas].sort((a, b) => b.tenders - a.tenders)[0];
+      const busy = [...months].sort((a, b) => (b.core + b.adjacent) - (a.core + a.adjacent))[0];
+      say('take_market', topV && topV.value > 0
+        ? [`${topV.area} took the most money, ${short(topV.value)} JOD`, topN && topN.area !== topV.area ? `, while ${topN.area} had the most tenders (${topN.tenders})` : '', '.',
+          busy ? ` The busiest month was ${monthYear(busy.key)}, with ${busy.core + busy.adjacent} tenders.` : '']
+        : ['No in-scope tenders for this selection.']);
+    }
     hbar('area_chart', areas.filter((r) => r.value > 0).sort((a, b) => b.value - a.value).slice(0, 12), {
       aria: 'Awarded value by solution area, largest first', label: (r) => r.area, value: (r) => r.value, fmt: short,
       tip: (r) => [r.area, `${fmtJod(r.value)} JOD awarded`, `${r.tenders} tenders`],
@@ -572,6 +594,13 @@
         `Seniors IT bids: ${r.seniors_it_bids || 0}, wins: ${r.seniors_it_wins || 0}`, r.main_winner ? `Won most: ${r.main_winner}` : ''].filter(Boolean),
       empty: 'No awarded value for this selection.',
     });
+    {
+      const gap = rows.filter((r) => (num(r.core_tenders) || 0) > 0 && !(num(r.seniors_it_bids) > 0));
+      const bid = rows.filter((r) => num(r.seniors_it_bids) > 0).length;
+      say('take_entities', top.length
+        ? [{ name: top[0].entity }, ` spent the most, ${short(num(top[0].awarded_value))} JOD. Seniors IT has bid at ${bid} of ${rows.length} buying entities; ${gap.length} others published core tenders with no Seniors IT bid on record.`]
+        : ['No awarded value for this selection.']);
+    }
     const maxV = d3.max(rows, (r) => num(r.awarded_value)) || 1;
     table('ent_table', {
       rows, pageSize: 15, placeholder: 'Search entity or winner',
@@ -601,6 +630,13 @@
   function drawCompetitors() {
     const rows = D.competitors;
     const top = rows.filter((r) => (num(r.won_value_2025_26) || 0) > 0).sort((a, b) => num(b.won_value_2025_26) - num(a.won_value_2025_26)).slice(0, 10);
+    {
+      const beat = rows.filter((r) => num(r.beat_seniors_it) > 0).length;
+      say('take_competitors', top.length
+        ? [{ name: top[0].name }, ` won the most in 2025–26, ${short(num(top[0].won_value_2025_26))} JOD`,
+          top[1] ? ['; next was ', { name: top[1].name }, ` with ${short(num(top[1].won_value_2025_26))} JOD`] : [], `. ${beat} companies have beaten Seniors IT in a tender.`].flat()
+        : ['No competitor won value in 2025–26.']);
+    }
     hbar('comp_chart', top, {
       aria: 'Companies by value won in 2025–26, top 10', label: (r) => r.name, value: (r) => num(r.won_value_2025_26), fmt: short, labelShare: 0.5,
       tip: (r) => {
@@ -631,6 +667,13 @@
   function drawInstalledBase() {
     const rows = byAm(D.installed_base);
     const areas = [...new Set(rows.map((r) => r.area).filter(Boolean))].sort();
+    {
+      const partner = rows.filter((r) => isTrue(r.partner_brand)).length;
+      const ents = new Set(rows.map((r) => r.entity)).size;
+      say('take_installed', rows.length
+        ? [`${fmtInt(ents)} entities run ${fmtInt(rows.length)} brand and solution-area pairs seen in award decisions. ${fmtInt(partner)} are on Seniors IT partner brands; the other ${fmtInt(rows.length - partner)} are targets to displace or sell alongside.`]
+        : ['No brands seen in award decisions for this selection.']);
+    }
     table('ib_table', {
       rows, pageSize: 15, placeholder: 'Search entity, brand, product or seller',
       sort: { key: 'last_purchase', dir: -1 },
@@ -685,7 +728,6 @@
   }
 
   // ---------- sales insights ----------
-  const TAKE = {};
 
   function drawPricing() {
     const pt = byAm(D.price_tenders);
@@ -700,6 +742,7 @@
       ? [`Winners typically bid ${Math.abs(Math.round(med))}% ${med < 0 ? 'below' : 'above'} the other bidders, and the cheapest bid won ${low} of ${pt.length} contested tenders (${pctOf(low, pt.length)}). When it lost, it was usually ruled non-compliant (${nonComp} of ${lost.length}).`]
       : ['No contested tenders with published bids for this selection.'];
     say('take_pricing', TAKE.pricing);
+    STAT.pricing = med == null ? null : [signPct(med), 'typical winning bid against the other bids'];
     setText('pr_low', pt.length ? pctOf(low, pt.length) : '—');
     setText('pr_low_n', `${low} of ${pt.length} contested tenders`);
     setText('pr_med', med == null ? '—' : signPct(med));
@@ -761,6 +804,7 @@
     const gapMed = d3.median(price, (r) => num(r.gap_to_winner_pct));
     TAKE.seniors = [`Seniors IT lost ${lost.length} bids: ${price.length} on price, typically ${Math.round(gapMed)}% above the winner, and ${notPrice} where it bid less than the winner${tech.length ? `, ${tech.length === 1 ? 'one' : tech.length} of them on a lower technical score` : ''}.`];
     say('take_seniors', TAKE.seniors);
+    STAT.seniors = lost.length ? [`${price.length} of ${lost.length}`, 'lost bids were lost on price'] : null;
     const host = document.getElementById('sit_summary');
     host.replaceChildren();
     const pend = c('pending');
@@ -811,6 +855,7 @@
     TAKE.h2h = top ? [{ name: top.name }, ` met Seniors IT most, in ${top.met} of its ${total} bids, and was cheaper ${top.they_cheaper} times.`]
       .concat(always ? [' ', { name: always.name }, ` was cheaper every time they met (${always.met} of ${always.met}) and won ${always.they_won} of those tenders.`] : []) : ['No competitor bids seen against Seniors IT.'];
     say('take_h2h', TAKE.h2h);
+    STAT.h2h = top ? [`${top.met} of ${total}`, 'Seniors IT bids met its most frequent rival'] : null;
     legend('h2h_legend', [['s2', 'They bid lower than Seniors IT'], ['s1', 'Seniors IT bid lower']]);
     butterfly('h2h_chart', rows.slice(0, 10), {
       aria: 'Competitors met most often: how many times each bid lower or higher than Seniors IT', label: (r) => r.name,
@@ -848,6 +893,7 @@
       ? [`${locked.length} tenders locked their specs to one brand with no "or equivalent", ${partnerLocked} of them to a Seniors IT partner brand; `, { name: topEnt[0] }, ` did it most (${topEnt[1]}). Another ${noEq.length - locked.length} named a brand without saying "or equivalent".`]
       : [`No tender here locked its specs to one brand; ${noEq.length} named a brand without saying "or equivalent".`];
     say('take_locks', TAKE.locks);
+    STAT.locks = [fmtInt(locked.length), 'tenders locked to one brand'];
 
     const partners = new Set(rows.flatMap((r) => r.partner_brands.split(' | ').filter(Boolean)));
     const bset = (r) => r.brands.split(' | ').filter(Boolean);
@@ -909,6 +955,7 @@
         .concat(slow ? [' ', { name: slow.entity }, ` is the slowest to award, at a typical ${Math.round(num(slow.median_days_to_award))} days.`] : [])
       : ['No bid openings published for this selection yet.'];
     say('take_competition', TAKE.competition);
+    STAT.competition = opened.length ? [pctOf(low.length, opened.length), 'of opened tenders drew two bidders or fewer'] : null;
     setText('cp_low', opened.length ? pctOf(low.length, opened.length) : '—');
     setText('cp_low_n', `${low.length} of ${opened.length} opened tenders, 2025–26`);
     setText('cp_single', fmtInt(single.length));
@@ -981,15 +1028,26 @@
     const host = document.getElementById('insight_list');
     if (!host) return;
     host.replaceChildren();
-    for (const [id, label] of [['competition', 'Competition'], ['pricing', 'Pricing'], ['locks', 'Brand locks'], ['seniors', 'Our bids'], ['h2h', 'Head to head']]) {
+    const items = [['competition', 'Competition'], ['pricing', 'Pricing'], ['locks', 'Brand locks'], ['seniors', 'Our bids'], ['h2h', 'Head to head']];
+    items.forEach(([id, label], i) => {
       const parts = TAKE[id];
-      if (!parts) continue;
-      const li = el('li');
-      const a = el('a', null, label); a.href = '#' + id;
-      const p = el('span');
-      for (const x of parts) p.appendChild(x && typeof x === 'object' ? el('bdi', null, x.name) : document.createTextNode(x));
-      li.append(a, p); host.appendChild(li);
-    }
+      if (!parts) return;
+      const a = el('a', 'icard'); a.href = '#' + id;
+      a.appendChild(el('div', 'ic-tag', `${i + 1} · ${label}`));
+      if (STAT[id]) { a.appendChild(el('div', 'ic-stat', STAT[id][0])); a.appendChild(el('div', 'ic-lab', STAT[id][1])); }
+      // The card keeps only the first sentence; the full takeaway sits at the top of the section.
+      const p = el('div', 'ic-text');
+      for (const x of parts) {
+        if (x && typeof x === 'object') { p.appendChild(el('bdi', null, x.name)); continue; }
+        const str = String(x); const cut = str.indexOf('. ');
+        if (cut >= 0) { p.appendChild(document.createTextNode(str.slice(0, cut + 1))); break; }
+        p.appendChild(document.createTextNode(str));
+        if (str.trim().endsWith('.')) break;
+      }
+      a.appendChild(p);
+      a.appendChild(el('div', 'ic-go', `See ${label.toLowerCase()} →`));
+      host.appendChild(a);
+    });
   }
 
   function drawCharts() {
@@ -1000,6 +1058,64 @@
     drawKpis(); drawRenewals(); drawMarket(); drawSeniors(); drawH2H(); drawPricing(); drawLocks(); drawCompetition();
     drawInsights(); drawEntities(); drawCompetitors(); drawInstalledBase(); drawTenders();
   }
+
+  // ---------- light / dark theme switch, remembered on this device ----------
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('theme-btn');
+  function labelTheme() {
+    if (!themeBtn) return;
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    themeBtn.setAttribute('aria-label', `Switch to ${next} theme`);
+    themeBtn.title = `Switch to ${next} theme`;
+  }
+  if (!root.getAttribute('data-theme')) root.setAttribute('data-theme', 'light');
+  labelTheme();
+  if (themeBtn) themeBtn.addEventListener('click', () => {
+    const t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('seneye-theme', t); } catch (e) { /* private browsing: keep it for this visit only */ }
+    labelTheme();
+  });
+
+  // ---------- (?) "how to read this chart" help on every chart title ----------
+  const helps = [];
+  function closeHelps(except) {
+    for (const h of helps) if (h.wrap !== except) { h.wrap.classList.remove('open'); h.btn.setAttribute('aria-expanded', 'false'); }
+  }
+  document.querySelectorAll('h3[data-help]').forEach((h3, i) => {
+    const wrap = el('span', 'helpwrap');
+    const btn = el('button', 'help', '?');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'How to read this chart');
+    btn.setAttribute('aria-expanded', 'false');
+    const pop = el('span', 'help-pop');
+    pop.id = 'help-' + i; pop.setAttribute('role', 'tooltip');
+    pop.appendChild(el('b', null, 'How to read this chart'));
+    pop.appendChild(document.createTextNode(h3.getAttribute('data-help')));
+    btn.setAttribute('aria-describedby', pop.id);
+    wrap.append(btn, pop);
+    h3.appendChild(wrap);
+    const open = () => {
+      closeHelps(wrap);
+      const r = wrap.getBoundingClientRect();
+      wrap.classList.toggle('right', r.left + 330 > window.innerWidth);
+      wrap.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+    };
+    const close = () => { wrap.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); };
+    let pinned = false;
+    wrap.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') open(); });
+    wrap.addEventListener('pointerleave', () => { if (!pinned) close(); });
+    btn.addEventListener('focus', open);
+    btn.addEventListener('blur', () => { if (!pinned) close(); });
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      pinned = !(pinned && wrap.classList.contains('open'));
+      if (pinned) open(); else close();
+    });
+    helps.push({ wrap, btn, unpin: () => { pinned = false; } });
+  });
+  document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('.helpwrap')) { helps.forEach((h) => h.unpin()); closeHelps(null); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { helps.forEach((h) => h.unpin()); closeHelps(null); } });
 
   // ---------- navigation: highlight the section in view ----------
   const links = [...document.querySelectorAll('#navlinks a')];
