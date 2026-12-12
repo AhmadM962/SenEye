@@ -10,7 +10,7 @@ SenEye is a market intelligence dashboard for Jordan's public-sector IT tenders,
 - Top entities by awarded value, and which entities have core tenders but no Seniors IT bid
 - Competitors by value won, entities' installed base, and every in-scope tender
 
-Each table can be searched, sorted by clicking a column, filtered, and expanded with Show more. Clicking a tender number copies it. If a data file gains a `joneps_url` column with a `https://www.joneps.gov.jo/` address, the tender number becomes a link to it.
+Each table can be searched, sorted by clicking a column, filtered, and expanded with Show more. Each tender number links to the tender's page on JONEPS; where the data has no link, clicking the number copies it.
 
 The account manager filter applies to the headline figures, renewals, market charts, entities, installed base and tenders. The selection is kept in the page address (`?am=...`), so a link opens on the same view.
 
@@ -26,7 +26,13 @@ Published with GitHub Pages from the `main` branch.
 
 ## Updating the data
 
-The CSV files in `data/` are produced by SenEye's Python scripts (`build_intel.py` and the harvesting scripts), which are not in this repository yet and can be added later. To refresh the site, replace the CSV files with new exports and push to `main`; GitHub Pages republishes automatically.
+The CSV files in `data/` come from SenEye's intel tables (`seneye/intel/` in the tender-monitor project, built by `build_intel.py`). To refresh the site after a new run:
+
+```
+python tools/build_site_data.py C:\tender-monitor\seneye
+```
+
+Then commit the changed files in `data/` and push to `main`; GitHub Pages republishes automatically. The script keeps 2025–26 core and adjacent tenders, gives each entity one name and account manager, and adds a JONEPS link to each tender from `list_args.json`.
 
 ## Notes
 

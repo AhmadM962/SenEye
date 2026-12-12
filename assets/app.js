@@ -12,7 +12,7 @@
   const short = (v) => {
     const n = num(v);
     if (n == null) return '—';
-    if (Math.abs(n) >= 1e6) return d3.format('.3~s')(n).replace('G', 'B');
+    if (Math.abs(n) >= 1e6) return d3.format('.4~s')(n).replace('G', 'B');
     if (Math.abs(n) >= 1e4) return d3.format('.3~s')(n);
     return fmtJod(n);
   };
