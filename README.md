@@ -4,15 +4,20 @@ SenEye is a market intelligence dashboard for Jordan's public-sector IT tenders,
 
 - A top bar that jumps to each section and highlights the one in view, with the account manager filter
 - Headline figures for in-scope tenders, awarded value, buying entities, Seniors IT bids and renewals due
+- Five things for sales: one takeaway from each insight section, linked to it
 - A renewal radar: renewals per month for the next 12 months, and the contracts behind them
+- Competition: how many companies bid, low-competition tenders, and which buyers are slow to award or cancel often
+- Pricing: how far below the other bids winners price, winning unit price against rivals by brand, and a searchable price book of awarded items
+- Brand locks: which entities write specs around one brand without "or equivalent", and which brand
+- Our bids: Seniors IT's bid record, how far each bid sat above the cheapest, and why each lost bid was lost
+- Head to head: the companies Seniors IT meets most, who priced lower, their win rates and the brands they win with
 - The market: tenders published per month (core and adjacent), and awarded value and tender counts by solution area
-- Seniors IT's own bid record on JONEPS, with won, lost and pending counts
 - Top entities by awarded value, and which entities have core tenders but no Seniors IT bid
 - Competitors by value won, entities' installed base, and every in-scope tender
 
 Each table can be searched, sorted by clicking a column, filtered, and expanded with Show more. Each tender number links to the tender's page on JONEPS; where the data has no link, clicking the number copies it.
 
-The account manager filter applies to the headline figures, renewals, market charts, entities, installed base and tenders. The selection is kept in the page address (`?am=...`), so a link opens on the same view.
+The account manager filter applies to every figure that belongs to an entity; Seniors IT's own bids, head to head and competitors are shown in full. The selection is kept in the page address (`?am=...`), so a link opens on the same view.
 
 ## Live site
 
@@ -26,13 +31,13 @@ Published with GitHub Pages from the `main` branch.
 
 ## Updating the data
 
-The CSV files in `data/` come from SenEye's intel tables (`seneye/intel/` in the tender-monitor project, built by `build_intel.py`). To refresh the site after a new run:
+The CSV files in `data/` come from SenEye's intel tables (`seneye/intel/`, built by `build_intel.py`) and harvested tables (`seneye/data/`: bids, bid items, award lines, technical evaluation and tender documents) in the tender-monitor project. To refresh the site after a new run:
 
 ```
 python tools/build_site_data.py C:\tender-monitor\seneye
 ```
 
-Then commit the changed files in `data/` and push to `main`; GitHub Pages republishes automatically. The script keeps 2025–26 core and adjacent tenders, gives each entity one name and account manager, and adds a JONEPS link to each tender from `list_args.json`.
+Then commit the changed files in `data/` and push to `main`; GitHub Pages republishes automatically. The script keeps 2025–26 core and adjacent tenders, gives each entity one name and account manager, adds a JONEPS link to each tender from `list_args.json`, and builds the insight tables: `prices.csv`, `price_tenders.csv`, `head_to_head.csv`, `brand_specs.csv` and `buyers.csv`, plus the "why" columns in `seniors_it.csv`. Partner brands are read from `profile.yaml`.
 
 ## Notes
 

@@ -17,12 +17,17 @@ What it does beyond copying columns:
 """
 import csv
 import json
+import re
+import statistics
 import sys
 from collections import Counter, defaultdict
+from datetime import date, datetime
 from pathlib import Path
 
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("../tender-monitor/seneye")
 INTEL = SRC / "intel"
+DATA = SRC / "data"
+SENIORS_IT = "200123160"
 OUT = Path(__file__).resolve().parent.parent / "data"
 IN_SCOPE = {"core", "adjacent"}
 YEARS = {"2025", "2026"}
@@ -31,6 +36,15 @@ JONEPS = "https://www.joneps.gov.jo"
 
 def read(name):
     with open(INTEL / name, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def read_data(name):
+    path = DATA / name
+    if not path.exists():
+        print(f"  (missing {path}, skipped)")
+        return []
+    with open(path, encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -117,7 +131,7 @@ def main():
     t_out.sort(key=lambda r: r["published"], reverse=True)
     write("tenders.csv", t_out, ["tender_no", "published", "year", "title", "entity", "account_manager", "fit", "area",
                                  "awarded_value", "winners", "seniors_it", "bidders", "partner_brands", "other_brands",
-                                 "partner_work", "status", "joneps_url"])
+                                 "partner_work", "status", "award_date", "joneps_url"])
 
     # coverage per entity, 2025-26
     lines = read("award_lines.csv")
@@ -157,13 +171,6 @@ def main():
                                 "area", "brand", "partner_brand", "term_months", "term_source", "last_value",
                                 "incumbent", "seniors_it_incumbent", "joneps_url"])
 
-    # Seniors IT's own bids
-    sit = []
-    for r in read("seniors_it.csv"):
-        sit.append(dict(r, entity=canon(r["entity"])[0], joneps_url=joneps_url(args, r["tender_no"])))
-    write("seniors_it.csv", sit, ["tender_no", "title", "entity", "area", "bidders", "our_price_rank",
-                                  "gap_to_winner_pct", "result", "winners", "lost_while_cheapest", "joneps_url"])
-
     # competitors: build_intel already counts core + adjacent tenders only
     write("competitors.csv", read("competitors.csv"),
           ["company_no", "name", "bid_tenders", "won_tenders", "win_rate", "won_value", "won_value_2025_26",
@@ -185,6 +192,297 @@ def main():
     write("installed_base.csv", list(ib.values()),
           ["entity", "account_manager", "area", "brand", "partner_brand", "last_purchase", "purchases", "total_value",
            "last_product", "incumbent", "last_tender"])
+
+    insights(args, canon, tenders)
+
+
+# ---------------------------------------------------------------------------
+# Sales insights
+# ---------------------------------------------------------------------------
+BRANDS = [  # (text to look for in a manufacturer name, name to show)
+    ("hewlett packard enterprise", "HPE"), ("hpe", "HPE"), ("aruba", "Aruba"), ("hewlett", "HP"), ("hp", "HP"),
+    ("dell", "Dell"), ("lenovo", "Lenovo"), ("cisco", "Cisco"), ("huawei", "Huawei"), ("هواوي", "Huawei"),
+    ("fortinet", "Fortinet"), ("palo alto", "Palo Alto"), ("sophos", "Sophos"), ("kaspersky", "Kaspersky"),
+    ("trellix", "Trellix"), ("mcafee", "Trellix"), ("f5", "F5"), ("microsoft", "Microsoft"), ("oracle", "Oracle"),
+    ("vmware", "VMware"), ("veeam", "Veeam"), ("juniper", "Juniper"), ("hikvision", "Hikvision"), ("dahua", "Dahua"),
+    ("tp-link", "TP-Link"), ("tplink", "TP-Link"), ("fujitsu", "Fujitsu"), ("forcepoint", "Forcepoint"),
+    ("brother", "Brother"), ("epson", "Epson"), ("canon", "Canon"), ("samsung", "Samsung"), ("apc", "APC"),
+    ("schneider", "APC"), ("ibm", "IBM"), ("nutanix", "Nutanix"), ("red hat", "Red Hat"), ("check point", "Check Point"),
+    ("checkpoint", "Check Point"), ("acronis", "Acronis"), ("cohesity", "Cohesity"), ("eset", "ESET"),
+    ("trend micro", "Trend Micro"), ("riello", "Riello"), ("tableau", "Tableau"), ("umniah", "Umniah"),
+    ("zain", "Zain"), ("orange", "Orange"), ("lg", "LG"), ("asus", "Asus"), ("acer", "Acer"), ("apple", "Apple"),
+]
+REASONS = {"الأرخص سعر والمطابق": "cheapest compliant bid", "أرخص المطابق": "cheapest compliant bid",
+           "الوحيد والمطابق": "only compliant bid", "الوحيد": "only bid", "الأنسب": "best value (not cheapest)"}
+
+
+def brand_name(raw):
+    m = (raw or "").strip()
+    low = m.lower()
+    if not m:
+        return ""
+    if low in ("china", "prc", "الصين", "صيني", "صين") or "الصين" in m or low.startswith("china"):
+        return "Unbranded (China)"
+    if m in ("محلي", "محلية", "local"):
+        return "Local make"
+    for key, name in BRANDS:
+        if (len(key) <= 3 and re.search(r"(?<![a-z])" + re.escape(key) + r"(?![a-z])", low)) or (len(key) > 3 and key in low):
+            return name
+    return m[:1].upper() + m[1:] if m.islower() else m
+
+
+def partner_brands():
+    path = SRC / "profile.yaml"
+    names = set()
+    if path.exists():
+        for line in open(path, encoding="utf-8"):
+            mm = re.match(r"\s*partners:\s*\[(.*)\]", line)
+            if mm:
+                names.update(x.strip() for x in mm.group(1).split(",") if x.strip())
+    return names
+
+
+def pct(a, b):
+    return round((a / b - 1) * 100, 1) if a and b else ""
+
+
+def median(xs):
+    return statistics.median(xs) if xs else None
+
+
+def day(s):
+    s = (s or "").strip()
+    for f in ("%Y-%m-%d", "%d/%m/%Y"):
+        try:
+            return datetime.strptime(s[:10], f).date()
+        except ValueError:
+            pass
+    return None
+
+
+def insights(args, canon, tenders):
+    partners = partner_brands()
+    partners_low = {p.lower() for p in partners}
+    scope = {}
+    for r in tenders:
+        if r["fit"] in IN_SCOPE:
+            name, code, am = canon(r["entity"], r["entity_code"], r["account_manager"])
+            scope[r["tender_no"]] = dict(r, entity=name, account_manager=am, joneps_url=joneps_url(args, r["tender_no"]))
+    bids = read_data("bids.csv")
+    items = read_data("bid_items.csv")
+    awards = read_data("awards.csv")
+    tech = read_data("technical_evaluation.csv")
+    docs = read_data("documents.csv")
+
+    winners = defaultdict(set)
+    reasons = defaultdict(Counter)
+    for a in awards:
+        winners[a["tender_no"]].add(a["winner_no"])
+        reasons[a["tender_no"]][REASONS.get(a["reason"].strip(), "")] += 1
+    by_tender = defaultdict(list)
+    names = {}
+    for b in bids:
+        names[b["bidder_no"]] = b["bidder"]
+        if num(b["offered_total"]) > 0:
+            by_tender[b["tender_no"]].append(b)
+
+    # 1a. price per awarded line, against the other bids on the same item
+    item_bids = defaultdict(list)
+    for it in items:
+        p = num(it["unit_price_net"])
+        if p > 0:
+            item_bids[(it["tender_no"], it["item"])].append((it["bidder_no"], p))
+    lines = []
+    for a in awards:
+        t = scope.get(a["tender_no"])
+        if not t:
+            continue
+        price = num(a["unit_price"])
+        offers = item_bids.get((a["tender_no"], a["item"]), [])
+        others = [p for bn, p in offers if bn != a["winner_no"]]
+        mine = [p for bn, p in offers if bn == a["winner_no"]]
+        med = median(others)
+        b = brand_name(a["manufacturer"])
+        d = day(a["decision_date"])
+        lines.append({
+            "tender_no": a["tender_no"], "date": d.isoformat() if d else "", "entity": t["entity"],
+            "account_manager": t["account_manager"], "area": t["area"], "brand": b,
+            "partner_brand": b.lower() in partners_low, "product": a["product"].strip(),
+            "spec": re.sub(r"\s+", " ", a["spec"]).strip()[:160], "quantity": fmt(num(a["quantity"])),
+            "unit_price": fmt(price), "others_median": fmt(round(med, 2)) if med else "", "others_n": len(others),
+            "vs_others_pct": pct(mine[0] if mine else price, med) if med else "", "winner": a["winner"],
+            "joneps_url": t["joneps_url"]})
+    lines.sort(key=lambda r: r["date"], reverse=True)
+    write("prices.csv", lines, ["tender_no", "date", "entity", "account_manager", "area", "brand", "partner_brand",
+                                "product", "spec", "quantity", "unit_price", "others_median", "others_n",
+                                "vs_others_pct", "winner", "joneps_url"])
+
+    # 1b. the winning bid against the other bids, per contested tender with one winner
+    pt = []
+    for tno, rows in by_tender.items():
+        t = scope.get(tno)
+        if not t or len(winners.get(tno, ())) != 1 or len(rows) < 2:
+            continue
+        wno = next(iter(winners[tno]))
+        win = [num(r["offered_total"]) for r in rows if r["bidder_no"] == wno]
+        others = [num(r["offered_total"]) for r in rows if r["bidder_no"] != wno]
+        if not win or not others:
+            continue
+        reason = reasons[tno].most_common(1)[0][0] if reasons[tno] else ""
+        pt.append({"tender_no": tno, "year": t["year"], "entity": t["entity"], "account_manager": t["account_manager"],
+                   "area": t["area"], "bidders": len(rows), "winner": names.get(wno, ""), "winner_offer": fmt(win[0]),
+                   "others_median": fmt(round(median(others), 2)), "lowest_other": fmt(min(others)),
+                   "vs_median_pct": pct(win[0], median(others)), "lowest_won": win[0] <= min(others),
+                   "reason": reason, "joneps_url": t["joneps_url"]})
+    write("price_tenders.csv", pt, ["tender_no", "year", "entity", "account_manager", "area", "bidders", "winner",
+                                    "winner_offer", "others_median", "lowest_other", "vs_median_pct", "lowest_won",
+                                    "reason", "joneps_url"])
+
+    # 2. why Seniors IT lost: price rank, gap and the technical result where published
+    scores = defaultdict(dict)
+    for r in tech:
+        scores[r["tender_no"]][r["bidder_no"]] = (r["technical_result"].strip(), num(r["technical_score"]))
+    sit = []
+    for r in read("seniors_it.csv"):
+        tno = r["tender_no"]
+        sc = scores.get(tno, {})
+        ours = sc.get(SENIORS_IT)
+        win_sc = [sc[w][1] for w in winners.get(tno, ()) if w in sc]
+        best = max((v[1] for v in sc.values()), default=None)
+        rank, n = num(r["our_price_rank"]), num(r["bidders"])
+        gap_w, gap_l = r["gap_to_winner_pct"], r["gap_to_lowest_pct"]
+        if r["result"] == "won":
+            why, kind = "Won", "won"
+        elif r["result"] == "pending":
+            why, kind = ("Cheapest bid so far" if rank == 1 else f"Price {int(rank)} of {int(n)}, {gap_l}% above the lowest bid"), "pending"
+        elif ours and win_sc and ours[1] < max(win_sc):
+            why, kind = f"Lower technical score ({fmt(ours[1])} against the winner's {fmt(max(win_sc))})", "technical"
+        elif ours and ours[0] and ours[0] != "مؤهل":
+            why, kind = "Failed the technical evaluation", "technical"
+        elif r["lost_while_cheapest"].lower() == "true":
+            why, kind = "Cheapest bid but not chosen; no technical scores published", "unknown"
+        elif gap_w and num(gap_w) < 0:
+            why, kind = f"Cheaper than the winner by {abs(num(gap_w)):g}% but not chosen; no technical scores published", "unknown"
+        else:
+            why, kind = f"Price: {int(rank)} of {int(n)}, {gap_w or gap_l}% above the winner", "price"
+        sit.append(dict(r, entity=canon(r["entity"])[0], joneps_url=joneps_url(args, tno), why=why, why_kind=kind,
+                        our_tech_score=fmt(ours[1]) if ours else "", winner_tech_score=fmt(max(win_sc)) if win_sc else "",
+                        best_tech_score=fmt(best) if best is not None else "",
+                        year=scope.get(tno, {}).get("year", tno[:4])))
+    write("seniors_it.csv", sit, ["tender_no", "year", "title", "entity", "area", "bidders", "our_offer", "our_price_rank",
+                                  "lowest_offer", "gap_to_lowest_pct", "winning_offer", "gap_to_winner_pct", "result",
+                                  "winners", "lost_while_cheapest", "our_tech_score", "winner_tech_score",
+                                  "best_tech_score", "why", "why_kind", "joneps_url"])
+
+    # 3. head to head with the companies that bid against Seniors IT
+    sit_offer = {b["tender_no"]: num(b["offered_total"]) for rows in by_tender.values() for b in rows
+                 if b["bidder_no"] == SENIORS_IT}
+    stats = defaultdict(lambda: {"bids": 0, "wins": 0, "won_value": 0.0})
+    for tno, rows in by_tender.items():
+        if tno not in scope or tno not in winners:
+            continue
+        for b in rows:
+            s = stats[b["bidder_no"]]
+            s["bids"] += 1
+            s["wins"] += b["bidder_no"] in winners[tno]
+    won_brands = defaultdict(Counter)
+    won_areas = defaultdict(Counter)
+    for a in awards:
+        t = scope.get(a["tender_no"])
+        if t:
+            stats[a["winner_no"]]["won_value"] += num(a["awarded_total"])
+            bn = brand_name(a["manufacturer"])
+            if bn and bn not in ("Unbranded (China)", "Local make"):
+                won_brands[a["winner_no"]][bn] += 1
+    for tno in scope:
+        for w in winners.get(tno, ()):
+            won_areas[w][scope[tno]["area"]] += 1
+    h2h = {}
+    for tno, ours in sit_offer.items():
+        for b in by_tender[tno]:
+            if b["bidder_no"] == SENIORS_IT:
+                continue
+            o = h2h.setdefault(b["bidder_no"], {"company_no": b["bidder_no"], "name": b["bidder"], "met": 0,
+                                                "they_cheaper": 0, "we_cheaper": 0, "they_won": 0, "we_won": 0,
+                                                "tenders": []})
+            o["met"] += 1
+            theirs = num(b["offered_total"])
+            o["they_cheaper"] += theirs < ours
+            o["we_cheaper"] += ours < theirs
+            o["they_won"] += b["bidder_no"] in winners.get(tno, ())
+            o["we_won"] += SENIORS_IT in winners.get(tno, ())
+            o["tenders"].append(tno)
+    out = []
+    for no, o in h2h.items():
+        s = stats.get(no, {"bids": 0, "wins": 0, "won_value": 0.0})
+        out.append(dict(o, tenders=" ".join(o["tenders"]), bids=s["bids"], wins=s["wins"],
+                        win_rate=round(s["wins"] / s["bids"], 3) if s["bids"] else "",
+                        won_value=fmt(round(s["won_value"], 2)),
+                        top_brands=", ".join(b for b, _ in won_brands[no].most_common(3)),
+                        top_areas=", ".join(a for a, _ in won_areas[no].most_common(2) if a)))
+    out.sort(key=lambda r: (-r["met"], -r["they_cheaper"]))
+    write("head_to_head.csv", out, ["company_no", "name", "met", "they_cheaper", "we_cheaper", "they_won", "we_won",
+                                    "bids", "wins", "win_rate", "won_value", "top_brands", "top_areas", "tenders"])
+
+    # 4. brands named in tender documents, and specs locked to one brand
+    named = defaultdict(set)
+    locked = defaultdict(set)
+    or_eq = defaultdict(bool)
+    for d in docs:
+        if d["tender_no"] not in scope:
+            continue
+        bs = {b.strip() for b in d["brands"].split("|") if b.strip()}
+        named[d["tender_no"]] |= bs
+        if d["brand_locked"].lower() == "true":
+            locked[d["tender_no"]] |= bs
+        or_eq[d["tender_no"]] |= d["or_equivalent"].lower() == "true"
+    specs = []
+    for tno, bs in named.items():
+        if not bs:
+            continue
+        t = scope[tno]
+        specs.append({"tender_no": tno, "published": t["published"], "year": t["year"], "title": t["title"],
+                      "entity": t["entity"], "account_manager": t["account_manager"], "area": t["area"],
+                      "brands": " | ".join(sorted(bs)), "locked_brands": " | ".join(sorted(locked[tno])),
+                      "or_equivalent": or_eq[tno],
+                      "partner_brands": " | ".join(sorted(b for b in bs if b.lower() in partners_low
+                                                          or any(p in b.lower() for p in partners_low))),
+                      "winners": t["winners"], "joneps_url": t["joneps_url"]})
+    specs.sort(key=lambda r: r["published"], reverse=True)
+    write("brand_specs.csv", specs, ["tender_no", "published", "year", "title", "entity", "account_manager", "area",
+                                     "brands", "locked_brands", "or_equivalent", "partner_brands", "winners", "joneps_url"])
+
+    # 5. buyer behaviour per entity: competition, time to award, cancellations
+    beh = {}
+    for tno, t in scope.items():
+        o = beh.setdefault(t["entity"], {"entity": t["entity"], "account_manager": t["account_manager"], "tenders": 0,
+                                         "opened": 0, "low_comp": 0, "single": 0, "bidders": [], "days": [],
+                                         "cancelled": 0, "recent": 0})
+        o["tenders"] += 1
+        o["recent"] += t["year"] in YEARS
+        n = num(t["bidders"])
+        if n > 0:
+            o["opened"] += 1
+            o["low_comp"] += n <= 2
+            o["single"] += n == 1
+            o["bidders"].append(n)
+        p, a = day(t["published"]), day(t["award_date"])
+        if p and a and a >= p:
+            o["days"].append((a - p).days)
+        o["cancelled"] += "ملغي" in t["status"]
+    rows = []
+    for o in beh.values():
+        rows.append({"entity": o["entity"], "account_manager": o["account_manager"], "tenders": o["tenders"],
+                     "tenders_2025_26": o["recent"], "opened": o["opened"], "low_comp": o["low_comp"],
+                     "single_bidder": o["single"],
+                     "low_comp_share": round(o["low_comp"] / o["opened"], 3) if o["opened"] else "",
+                     "median_bidders": fmt(median(o["bidders"])) if o["bidders"] else "",
+                     "awarded": len(o["days"]), "median_days_to_award": fmt(median(o["days"])) if o["days"] else "",
+                     "cancelled": o["cancelled"], "cancel_rate": round(o["cancelled"] / o["tenders"], 3)})
+    rows.sort(key=lambda r: -r["tenders"])
+    write("buyers.csv", rows, ["entity", "account_manager", "tenders", "tenders_2025_26", "opened", "low_comp",
+                               "single_bidder", "low_comp_share", "median_bidders", "awarded",
+                               "median_days_to_award", "cancelled", "cancel_rate"])
 
 
 if __name__ == "__main__":

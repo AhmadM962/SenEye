@@ -13,8 +13,12 @@
     <div class="navlinks" id="navlinks">
       <a href="#overview">Overview</a>
       <a href="#renewals">Renewals</a>
+      <a href="#competition">Competition</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#locks">Brand locks</a>
+      <a href="#seniors">Our bids</a>
+      <a href="#h2h">Head to head</a>
       <a href="#market">Market</a>
-      <a href="#seniors">Seniors IT</a>
       <a href="#entities">Entities</a>
       <a href="#competitors">Competitors</a>
       <a href="#installed">Installed base</a>
@@ -47,6 +51,10 @@
       <div class="card tile"><div class="k">Seniors IT bids seen on JONEPS</div><div class="v" id="t_bids">—</div><div class="n">of <span id="t_open">—</span> tenders whose bid openings are published</div></div>
       <div class="card tile"><div class="k">Renewals due, next 12 months</div><div class="v" id="t_ren">—</div><div class="n"><span id="t_renp">—</span> on Seniors IT partner brands</div></div>
     </div>
+    <div class="card">
+      <h3>Five things for sales</h3>
+      <ol class="insights" id="insight_list"></ol>
+    </div>
   </section>
 
   <section id="renewals" class="sect">
@@ -60,6 +68,102 @@
       <div class="chart" id="ren_chart"></div>
     </div>
     <div class="card"><div id="ren_table"></div></div>
+  </section>
+
+  <section id="competition" class="sect">
+    <div class="sect-head">
+      <h2>Competition — where few rivals bid, and how buyers behave</h2>
+      <p class="take" id="take_competition"></p>
+      <p class="sub">Bidder counts come from published bid openings; a tender still before opening has none yet. Days to award run from publishing to the final award decision. Buyer figures cover every in-scope tender SenEye has for the entity since 2018.</p>
+    </div>
+    <div class="tiles small">
+      <div class="card tile"><div class="k">Two bidders or fewer</div><div class="v" id="cp_low">—</div><div class="n" id="cp_low_n"></div></div>
+      <div class="card tile"><div class="k">Only one bidder</div><div class="v" id="cp_single">—</div><div class="n">tenders opened in 2025–26</div></div>
+      <div class="card tile"><div class="k">Typical days to award</div><div class="v" id="cp_days">—</div><div class="n" id="cp_days_n"></div></div>
+      <div class="card tile warn"><div class="k">Cancelled</div><div class="v" id="cp_cancel">—</div><div class="n" id="cp_cancel_n"></div></div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h3>How many companies bid? Opened tenders, 2025–26</h3>
+        <div class="legend" id="cp_hist_legend"></div>
+        <div class="chart" id="cp_hist"></div>
+      </div>
+      <div class="card">
+        <h3>Which buyers are slow or cancel often? (entities with 8+ tenders; size = tenders)</h3>
+        <div class="chart" id="cp_scatter"></div>
+      </div>
+    </div>
+    <div class="card"><h3>Low-competition tenders, 2025–26</h3><div id="cp_table"></div></div>
+    <div class="card"><h3>Buyer behaviour by entity</h3><div id="buyer_table"></div></div>
+  </section>
+
+  <section id="pricing" class="sect">
+    <div class="sect-head">
+      <h2>Pricing — what wins, and by how much</h2>
+      <p class="take" id="take_pricing"></p>
+      <p class="sub">Contested tenders are in-scope tenders since 2018 where JONEPS publishes every bid and one company won. Item prices compare the winner's unit price with the other bids on the same line, where other bidders priced it; brands come from the award decision.</p>
+    </div>
+    <div class="tiles small">
+      <div class="card tile"><div class="k">Cheapest bid won</div><div class="v" id="pr_low">—</div><div class="n" id="pr_low_n"></div></div>
+      <div class="card tile"><div class="k">Typical winning bid</div><div class="v" id="pr_med">—</div><div class="n">against the median of the other bids</div></div>
+      <div class="card tile"><div class="k">Cheapest bid lost</div><div class="v" id="pr_value">—</div><div class="n" id="pr_value_n"></div></div>
+      <div class="card tile"><div class="k">Awarded items with prices</div><div class="v" id="pr_lines">—</div><div class="n">searchable price book below</div></div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h3>How far below the other bids does the winner price?</h3>
+        <div class="legend" id="pr_hist_legend"></div>
+        <div class="chart" id="pr_hist"></div>
+      </div>
+      <div class="card">
+        <h3>Winning unit price against the other bids, by brand (★ = Seniors IT partner)</h3>
+        <div class="chart" id="pr_brand"></div>
+      </div>
+    </div>
+    <div class="card"><h3>Price book: awarded items and unit prices</h3><div id="pr_table"></div></div>
+  </section>
+
+  <section id="locks" class="sect">
+    <div class="sect-head">
+      <h2>Brand locks — which buyers write specs around one brand</h2>
+      <p class="take" id="take_locks"></p>
+      <p class="sub">Read from the tender documents SenEye downloaded for in-scope tenders since 2018. "Locked" means the specs name one brand and never allow an equivalent. A brand named for support on kit the buyer already owns is common and is not always a lock. Scanned files not yet read by OCR may be missed.</p>
+    </div>
+    <div class="card">
+      <h3>Entities by brand: tenders naming the brand with no "or equivalent"</h3>
+      <div class="legend" id="lock_legend"></div>
+      <div class="chart" id="lock_chart"></div>
+    </div>
+    <div class="card"><div id="lock_table"></div></div>
+  </section>
+
+  <section id="seniors" class="sect">
+    <div class="sect-head">
+      <h2>Our bids — Seniors IT's record, and why bids were lost</h2>
+      <p class="take" id="take_seniors"></p>
+      <p class="sub">Every tender where JONEPS shows a Seniors IT bid, 2023–2026. JONEPS publishes technical scores for only 38 tenders, 2 of them with a Seniors IT bid, so where Seniors IT bid less than the winner the reason is usually not on record. Not filtered by account manager.</p>
+    </div>
+    <div class="tiles small" id="sit_summary"></div>
+    <div class="card">
+      <h3>How far above the cheapest bid was each Seniors IT bid?</h3>
+      <div class="legend" id="sit_legend"></div>
+      <div class="chart" id="sit_chart"></div>
+    </div>
+    <div class="card"><div id="sit_table"></div></div>
+  </section>
+
+  <section id="h2h" class="sect">
+    <div class="sect-head">
+      <h2>Head to head — the companies Seniors IT meets most</h2>
+      <p class="take" id="take_h2h"></p>
+      <p class="sub">Counts come only from the 17 tenders where Seniors IT's bid is on JONEPS, so they are small. Win rate and brands cover each company's bids on all in-scope tenders since 2018. Not filtered by account manager.</p>
+    </div>
+    <div class="card">
+      <h3>Who priced below Seniors IT when they met? Top 10 by meetings</h3>
+      <div class="legend" id="h2h_legend"></div>
+      <div class="chart" id="h2h_chart"></div>
+    </div>
+    <div class="card"><div id="h2h_table"></div></div>
   </section>
 
   <section id="market" class="sect">
@@ -82,15 +186,6 @@
         <div class="chart" id="area_count_chart"></div>
       </div>
     </div>
-  </section>
-
-  <section id="seniors" class="sect">
-    <div class="sect-head">
-      <h2>Seniors IT's own record on JONEPS</h2>
-      <p class="sub">Every tender where JONEPS shows a Seniors IT bid, 2023–2026. Price rank 1 = cheapest bid. "Lost while cheapest" points to a technical or compliance gap, not price. Not filtered by account manager.</p>
-    </div>
-    <div class="tiles small" id="sit_summary"></div>
-    <div class="card"><div id="sit_table"></div></div>
   </section>
 
   <section id="entities" class="sect">
@@ -138,6 +233,7 @@
       <h2>How these numbers are made</h2>
       <p>Source: JONEPS public tender lists, award decisions, bid-opening results and tender documents, harvested read-only and analysed by SenEye's scripts. Fit comes from Seniors IT's portfolio profile: <b>core</b> = a solution area Seniors IT sells or a partner brand; <b>adjacent</b> = other IT infrastructure or cyber; PCs, printers, CCTV and software development are left out. Award values come from final award decisions; 8 totals with obvious data-entry slips on JONEPS were corrected to quantity × unit price. Renewal dates whose term was not stated anywhere assume a yearly cycle. Entities that do not publish on JONEPS are not included yet.</p>
       <p>Seniors IT's bids are those JONEPS shows under supplier no. 200123160 in published bid-opening results. Tenders still before opening show no bidders yet, and bids made under a partner's or consortium's name, or off JONEPS, don't appear here.</p>
+      <p>Sales insights (Competition, Pricing, Brand locks, Our bids, Head to head) use in-scope tenders from every year SenEye has harvested, mostly 2023–2026: bid openings for 582 of them, award lines with brands and unit prices for 403, item prices from every bidder for 568, tender documents for 588, and technical scores for only 32. The account manager filter applies wherever a figure belongs to an entity; Seniors IT's own bids and head-to-head are shown in full.</p>
       <p>Each tender number links to the tender's page on JONEPS, built from the same details SenEye's scripts use to open it. A few tenders have no such details yet; clicking their number copies it instead. Entities that JONEPS lists under more than one name or without an entity code are shown under one name.</p>
     </div>
   </section>

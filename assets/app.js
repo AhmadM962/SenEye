@@ -252,6 +252,214 @@
     for (const [cls, label] of items) { const s = el('span'); s.append(el('i', cls), document.createTextNode(label)); host.appendChild(s); }
   }
 
+  // ---------- more chart types for the sales insights ----------
+  const signPct = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Math.round(v)) + '%';
+  const pctOf = (a, b) => (b ? Math.round((a / b) * 100) : 0) + '%';
+
+  // Write a takeaway sentence; names in other scripts go in <bdi> so the sentence reads in order.
+  function say(id, parts) {
+    const host = document.getElementById(id);
+    if (!host) return;
+    host.replaceChildren();
+    for (const p of parts) {
+      if (p && typeof p === 'object') { const b = el('bdi', null, p.name); host.appendChild(b); }
+      else host.appendChild(document.createTextNode(p));
+    }
+  }
+  function fit(svgText, text, width) {
+    let s = text; svgText.textContent = s;
+    while (svgText.getComputedTextLength() > width && s.length > 4) { s = s.slice(0, -2); svgText.textContent = s + '…'; }
+    d3.select(svgText).append('title').text(text);
+  }
+  function emptyMsg(host, msg) { host.appendChild(el('div', 'empty', msg || 'Nothing to show for this selection.')); }
+
+  // Vertical bars over categories; a label may be two lines ([top, bottom]).
+  function vbars(id, bars, o) {
+    const host = document.getElementById(id);
+    host.replaceChildren();
+    if (!bars.length || !d3.max(bars, (b) => b.value)) { emptyMsg(host, o.empty); return; }
+    const W = host.clientWidth || 500, H = o.height || 210, m = { t: 18, r: 4, b: 36, l: 30 };
+    const svg = d3.select(host).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const x = d3.scaleBand().domain(bars.map((b, i) => i)).range([m.l, W - m.r]).paddingInner(0.18).paddingOuter(0.05);
+    const y = d3.scaleLinear().domain([0, d3.max(bars, (b) => b.value)]).nice(4).range([H - m.b, m.t]);
+    const gy = svg.append('g').attr('class', 'grid');
+    for (const tv of y.ticks(4)) {
+      gy.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(tv)).attr('y2', y(tv));
+      svg.append('text').attr('x', m.l - 6).attr('y', y(tv)).attr('dy', '0.35em').attr('text-anchor', 'end').text(fmtInt(tv));
+    }
+    const bw = x.bandwidth();
+    const tip = tipFor(host);
+    bars.forEach((b, i) => {
+      const g = svg.append('g').attr('class', 'col');
+      if (b.value > 0) g.append('rect').attr('class', b.cls || 's1').attr('x', x(i)).attr('width', bw).attr('y', y(b.value)).attr('height', y(0) - y(b.value)).attr('rx', Math.min(3, bw / 4));
+      if (bw >= 16) g.append('text').attr('class', 'val').attr('x', x(i) + bw / 2).attr('y', y(b.value) - 5).attr('text-anchor', 'middle').text(fmtInt(b.value));
+      const lab = Array.isArray(b.label) ? b.label : [b.label];
+      lab.forEach((l, j) => svg.append('text').attr('x', x(i) + bw / 2).attr('y', H - m.b + 15 + j * 13).attr('text-anchor', 'middle').text(l));
+      g.append('rect').attr('class', 'hit').attr('x', x(i) - 2).attr('width', bw + 4).attr('y', m.t).attr('height', H - m.b - m.t)
+        .on('pointermove', (ev) => tip.show(ev, b.tip)).on('pointerleave', () => tip.hide());
+    });
+  }
+
+  // Horizontal bars either side of zero: below zero = cheaper (series 1), above = dearer (series 2).
+  function dbar(id, rows, o) {
+    const host = document.getElementById(id);
+    host.replaceChildren();
+    if (!rows.length) { emptyMsg(host, o.empty); return; }
+    const W = host.clientWidth || 500, rowH = 28, top = 22, H = rows.length * rowH + top;
+    const svg = d3.select(host).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const lw = Math.min(160, W * 0.34);
+    const vals = rows.map(o.value);
+    const lo = Math.min(0, d3.min(vals)), hi = Math.max(0, d3.max(vals));
+    const x = d3.scaleLinear().domain([lo, hi]).nice(4).range([lw + 36, W - 40]);
+    const gy = svg.append('g').attr('class', 'grid');
+    for (const tv of x.ticks(5)) {
+      gy.append('line').attr('x1', x(tv)).attr('x2', x(tv)).attr('y1', top - 4).attr('y2', H);
+      svg.append('text').attr('x', x(tv)).attr('y', 10).attr('text-anchor', 'middle').text(signPct(tv));
+    }
+    svg.append('line').attr('class', 'zero').attr('x1', x(0)).attr('x2', x(0)).attr('y1', top - 4).attr('y2', H);
+    const tip = tipFor(host);
+    rows.forEach((r, i) => {
+      const v = o.value(r), y0 = top + i * rowH;
+      const t = svg.append('text').attr('x', 0).attr('y', y0 + rowH / 2).attr('dy', '0.35em');
+      fit(t.node(), o.label(r), lw - 6);
+      svg.append('rect').attr('class', v < 0 ? 's1' : 's2').attr('x', Math.min(x(0), x(v))).attr('width', Math.max(2, Math.abs(x(v) - x(0))))
+        .attr('y', y0 + 6).attr('height', rowH - 12).attr('rx', 3);
+      svg.append('text').attr('class', 'val').attr('x', v < 0 ? x(v) - 5 : x(v) + 5).attr('y', y0 + rowH / 2).attr('dy', '0.35em')
+        .attr('text-anchor', v < 0 ? 'end' : 'start').text(signPct(v));
+      svg.append('rect').attr('class', 'hit').attr('x', 0).attr('y', y0).attr('width', W).attr('height', rowH)
+        .on('pointermove', (ev) => tip.show(ev, o.tip(r))).on('pointerleave', () => tip.hide());
+    });
+  }
+
+  // One dot per row on a shared scale from 0, with a thin stem; values past o.max sit at the edge.
+  function dots(id, rows, o) {
+    const host = document.getElementById(id);
+    host.replaceChildren();
+    if (!rows.length) { emptyMsg(host, o.empty); return; }
+    const W = host.clientWidth || 500, rowH = 26, top = 22, H = rows.length * rowH + top;
+    const svg = d3.select(host).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const lw = Math.min(260, W * 0.42);
+    const x = d3.scaleLinear().domain([0, o.max]).range([lw + 8, W - 50]).clamp(true);
+    const gy = svg.append('g').attr('class', 'grid');
+    for (const tv of x.ticks(4)) {
+      gy.append('line').attr('x1', x(tv)).attr('x2', x(tv)).attr('y1', top - 4).attr('y2', H);
+      svg.append('text').attr('x', x(tv)).attr('y', 10).attr('text-anchor', 'middle').text(tv === 0 ? o.zeroLabel || '0' : (tv === o.max ? tv + '%+' : tv + '%'));
+    }
+    const tip = tipFor(host);
+    rows.forEach((r, i) => {
+      const v = o.value(r), y0 = top + i * rowH + rowH / 2;
+      const t = svg.append('text').attr('x', 0).attr('y', y0).attr('dy', '0.35em');
+      fit(t.node(), o.label(r), lw - 6);
+      if (v == null) return;
+      svg.append('line').attr('class', 'stem').attr('x1', x(0)).attr('x2', x(v)).attr('y1', y0).attr('y2', y0);
+      svg.append('circle').attr('class', 'dot ' + o.cls(r)).attr('cx', x(v)).attr('cy', y0).attr('r', 6);
+      svg.append('text').attr('class', 'val').attr('x', x(v) + 10).attr('y', y0).attr('dy', '0.35em').text(v > o.max ? Math.round(v) + '%' : v === 0 ? 'cheapest' : Math.round(v) + '%');
+      svg.append('rect').attr('class', 'hit').attr('x', 0).attr('y', y0 - rowH / 2).attr('width', W).attr('height', rowH)
+        .on('pointermove', (ev) => tip.show(ev, o.tip(r))).on('pointerleave', () => tip.hide());
+    });
+  }
+
+  // Two-sided bars from a centre line: left and right counts per row.
+  function butterfly(id, rows, o) {
+    const host = document.getElementById(id);
+    host.replaceChildren();
+    if (!rows.length) { emptyMsg(host, o.empty); return; }
+    const W = host.clientWidth || 500, rowH = 28, top = 24, H = rows.length * rowH + top;
+    const svg = d3.select(host).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const lw = Math.min(250, W * 0.4);
+    const half = (W - lw - 8) / 2, cx = lw + 8 + half;
+    const max = d3.max(rows, (r) => Math.max(o.left(r), o.right(r))) || 1;
+    const s = d3.scaleLinear().domain([0, max]).range([0, half - 26]);
+    svg.append('text').attr('x', cx - 6).attr('y', 11).attr('text-anchor', 'end').text(o.leftLabel);
+    svg.append('text').attr('x', cx + 6).attr('y', 11).text(o.rightLabel);
+    svg.append('line').attr('class', 'zero').attr('x1', cx).attr('x2', cx).attr('y1', top - 4).attr('y2', H);
+    const tip = tipFor(host);
+    rows.forEach((r, i) => {
+      const y0 = top + i * rowH, L = o.left(r), R = o.right(r);
+      const t = svg.append('text').attr('x', 0).attr('y', y0 + rowH / 2).attr('dy', '0.35em');
+      fit(t.node(), o.label(r), lw - 6);
+      if (L) svg.append('rect').attr('class', 's2').attr('x', cx - 1 - s(L)).attr('width', s(L)).attr('y', y0 + 6).attr('height', rowH - 12).attr('rx', 3);
+      if (R) svg.append('rect').attr('class', 's1').attr('x', cx + 1).attr('width', s(R)).attr('y', y0 + 6).attr('height', rowH - 12).attr('rx', 3);
+      svg.append('text').attr('class', 'val').attr('x', cx - 6 - s(L)).attr('y', y0 + rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text(L);
+      svg.append('text').attr('class', 'val').attr('x', cx + 6 + s(R)).attr('y', y0 + rowH / 2).attr('dy', '0.35em').text(R);
+      svg.append('rect').attr('class', 'hit').attr('x', 0).attr('y', y0).attr('width', W).attr('height', rowH)
+        .on('pointermove', (ev) => tip.show(ev, o.tip(r))).on('pointerleave', () => tip.hide());
+    });
+  }
+
+  // Grid of counts: rows × columns, shade by count, outline where o.mark(cell) is true.
+  function heat(id, rowKeys, colKeys, cell, o) {
+    const host = document.getElementById(id);
+    host.replaceChildren();
+    if (!rowKeys.length || !colKeys.length) { emptyMsg(host, o.empty); return; }
+    const W = host.clientWidth || 600;
+    const lw = Math.min(240, W * 0.36);
+    const cw = Math.max(22, Math.min(54, (W - lw - 48) / colKeys.length));
+    const top = 74, ch = 28, H = top + rowKeys.length * ch;
+    const svg = d3.select(host).append('svg').attr('width', Math.min(W, lw + cw * colKeys.length + 48)).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    let max = 1;
+    for (const r of rowKeys) for (const c of colKeys) max = Math.max(max, cell(r, c).n);
+    colKeys.forEach((c, j) => {
+      const t = svg.append('text').attr('class', o.colClass ? o.colClass(c) : null)
+        .attr('transform', `translate(${lw + j * cw + cw / 2 + 4},${top - 8}) rotate(-45)`).text(o.colLabel ? o.colLabel(c) : c);
+      t.append('title').text(o.colLabel ? o.colLabel(c) : c);
+    });
+    const tip = tipFor(host);
+    rowKeys.forEach((r, i) => {
+      const y0 = top + i * ch;
+      const t = svg.append('text').attr('x', 0).attr('y', y0 + ch / 2).attr('dy', '0.35em');
+      fit(t.node(), o.rowLabel ? o.rowLabel(r) : r, lw - 8);
+      colKeys.forEach((c, j) => {
+        const v = cell(r, c), x0 = lw + j * cw;
+        const rect = svg.append('rect').attr('x', x0 + 1.5).attr('y', y0 + 1.5).attr('width', cw - 3).attr('height', ch - 3).attr('rx', 4);
+        if (v.n) {
+          rect.attr('class', 'heat').attr('fill-opacity', 0.18 + 0.82 * (v.n / max));
+          svg.append('text').attr('class', v.n / max > 0.55 ? 'heat-lab on' : 'heat-lab').attr('x', x0 + cw / 2).attr('y', y0 + ch / 2).attr('dy', '0.35em').attr('text-anchor', 'middle').text(v.n);
+        } else rect.attr('class', 'heat-0');
+        if (o.mark && o.mark(v)) svg.append('rect').attr('class', 'heat-mark').attr('x', x0 + 2.5).attr('y', y0 + 2.5).attr('width', cw - 5).attr('height', ch - 5).attr('rx', 3);
+        svg.append('rect').attr('class', 'hit').attr('x', x0).attr('y', y0).attr('width', cw).attr('height', ch)
+          .on('pointermove', (ev) => tip.show(ev, o.tip(r, c, v))).on('pointerleave', () => tip.hide());
+      });
+    });
+  }
+
+  // Scatter with sized circles and a few named points.
+  function scatter(id, rows, o) {
+    const host = document.getElementById(id);
+    host.replaceChildren();
+    if (rows.length < 2) { emptyMsg(host, o.empty); return; }
+    const W = host.clientWidth || 600, H = o.height || 320, m = { t: 16, r: 16, b: 40, l: 44 };
+    const svg = d3.select(host).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', o.aria);
+    const x = d3.scaleLinear().domain([0, d3.max(rows, o.x)]).nice(5).range([m.l, W - m.r]);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, o.y)]).nice(4).range([H - m.b, m.t]);
+    const r = d3.scaleSqrt().domain([0, d3.max(rows, o.r)]).range([3, 16]);
+    const g = svg.append('g').attr('class', 'grid');
+    for (const tv of x.ticks(5)) { g.append('line').attr('x1', x(tv)).attr('x2', x(tv)).attr('y1', m.t).attr('y2', H - m.b); svg.append('text').attr('x', x(tv)).attr('y', H - m.b + 15).attr('text-anchor', 'middle').text(o.xfmt(tv)); }
+    for (const tv of y.ticks(4)) { g.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(tv)).attr('y2', y(tv)); svg.append('text').attr('x', m.l - 6).attr('y', y(tv)).attr('dy', '0.35em').attr('text-anchor', 'end').text(o.yfmt(tv)); }
+    svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 6).attr('text-anchor', 'middle').text(o.xLabel);
+    svg.append('text').attr('transform', `translate(11,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text(o.yLabel);
+    const tip = tipFor(host);
+    const sorted = [...rows].sort((a, b) => o.r(b) - o.r(a));
+    for (const d of sorted) {
+      svg.append('circle').attr('class', 'pt').attr('cx', x(o.x(d))).attr('cy', y(o.y(d))).attr('r', r(o.r(d)))
+        .on('pointermove', (ev) => tip.show(ev, o.tip(d))).on('pointerleave', () => tip.hide());
+    }
+    const placed = [];
+    for (const d of o.named(rows).sort((a, b) => y(o.y(a)) - y(o.y(b)))) {
+      const cx = x(o.x(d)), right = cx > W * 0.6;
+      const lx = cx + (right ? -1 : 1) * (r(o.r(d)) + 4);
+      const wEst = o.label(d).length * 6.5;
+      const x1 = right ? lx - wEst : lx, x2 = right ? lx : lx + wEst;
+      let ly = y(o.y(d));
+      while (placed.some((p) => p.x1 < x2 && x1 < p.x2 && Math.abs(p.y - ly) < 14)) ly += 14;
+      placed.push({ x1, x2, y: ly });
+      const t = svg.append('text').attr('class', 'val ptlab').attr('x', lx).attr('y', ly).attr('dy', '0.35em')
+        .attr('text-anchor', right ? 'end' : 'start');
+      const bd = t.append('tspan'); bd.text(o.label(d));
+      t.append('title').text(o.label(d));
+    }
+  }
+
   // ---------- sections ----------
   let D = null;
 
@@ -352,47 +560,6 @@
     hbar('area_count_chart', areas.sort((a, b) => b.tenders - a.tenders).slice(0, 12), {
       aria: 'Number of in-scope tenders by solution area, largest first', label: (r) => r.area, value: (r) => r.tenders, fmt: fmtInt,
       tip: (r) => [r.area, `${r.tenders} tenders (${r.core} core)`, `${fmtJod(r.value)} JOD awarded`],
-    });
-  }
-
-  function drawSeniors() {
-    const rows = D.seniors_it;
-    const c = (res) => rows.filter((r) => r.result === res).length;
-    const cheap = rows.filter((r) => r.result === 'lost' && isTrue(r.lost_while_cheapest)).length;
-    const host = document.getElementById('sit_summary');
-    host.replaceChildren();
-    const tiles = [
-      ['', 'Bids seen on JONEPS', rows.length, 'tenders from 2023 to 2026'],
-      ['ok', 'Won', c('won'), 'final award to Seniors IT'],
-      ['bad', 'Lost', c('lost'), `${cheap} of them while cheapest`],
-      ['warn', 'Pending', c('pending'), 'no final award yet'],
-    ];
-    for (const [cls, k, v, n] of tiles) {
-      const d = el('div', 'card tile ' + cls);
-      d.append(el('div', 'k', k), el('div', 'v', fmtInt(v)), el('div', 'n', n));
-      host.appendChild(d);
-    }
-    const order = { lost: 0, pending: 1, won: 2 };
-    table('sit_table', {
-      rows, pageSize: 10, placeholder: 'Search tender, entity or winner',
-      sort: { key: 'result', dir: 1 },
-      search: (r) => [r.title, r.entity, r.winners, r.tender_no, r.area].join(' '),
-      filters: [{ id: 'res', label: 'Result', options: [['', 'All results'], ['won', 'Won'], ['lost', 'Lost'], ['pending', 'Pending']],
-        test: (r, v) => !v || r.result === v }],
-      columns: [
-        { key: 'title', label: 'Tender', cls: 'ar wrap' },
-        { key: 'entity', label: 'Entity', cls: 'ar', sortVal: (r) => r.entity },
-        { key: 'result', label: 'Result', sortVal: (r) => order[r.result] ?? 3, render: (r) => {
-          const cheapLost = r.result === 'lost' && isTrue(r.lost_while_cheapest);
-          return pill(cheapLost ? 'lost while cheapest' : r.result, r.result === 'won' ? 'ok' : r.result === 'lost' ? 'bad' : 'warn');
-        } },
-        { key: 'our_price_rank', label: 'Price rank', num: true, sortVal: (r) => num(r.our_price_rank), render: (r) => r.our_price_rank ? `${r.our_price_rank} of ${r.bidders || '?'}` : '' },
-        { key: 'gap_to_winner_pct', label: 'vs winner', num: true, sortVal: (r) => num(r.gap_to_winner_pct), render: (r) => {
-          const g = num(r.gap_to_winner_pct); return g == null ? '' : (g > 0 ? '+' : '') + g + '%';
-        } },
-        { key: 'winners', label: 'Winner', cls: 'ar wrap' },
-        { key: 'tender_no', label: 'Tender no.', sortVal: (r) => r.tender_no, render: tenderNo },
-      ],
     });
   }
 
@@ -517,10 +684,321 @@
     });
   }
 
-  function drawCharts() { drawMarket(); drawRenewals(); drawEntities(); drawCompetitors(); }
+  // ---------- sales insights ----------
+  const TAKE = {};
+
+  function drawPricing() {
+    const pt = byAm(D.price_tenders);
+    const lines = byAm(D.prices);
+    const meds = pt.map((r) => num(r.vs_median_pct)).filter((v) => v != null);
+    const med = d3.median(meds);
+    const low = pt.filter((r) => isTrue(r.lowest_won)).length;
+    const lost = pt.filter((r) => !isTrue(r.lowest_won));
+    const value = lost.filter((r) => r.reason === 'best value (not cheapest)').length;
+    const nonComp = lost.filter((r) => r.reason === 'cheapest compliant bid' || r.reason === 'only compliant bid').length;
+    TAKE.pricing = pt.length
+      ? [`Winners typically bid ${Math.abs(Math.round(med))}% ${med < 0 ? 'below' : 'above'} the other bidders, and the cheapest bid won ${low} of ${pt.length} contested tenders (${pctOf(low, pt.length)}). When it lost, it was usually ruled non-compliant (${nonComp} of ${lost.length}).`]
+      : ['No contested tenders with published bids for this selection.'];
+    say('take_pricing', TAKE.pricing);
+    setText('pr_low', pt.length ? pctOf(low, pt.length) : '—');
+    setText('pr_low_n', `${low} of ${pt.length} contested tenders`);
+    setText('pr_med', med == null ? '—' : signPct(med));
+    setText('pr_value', fmtInt(lost.length));
+    setText('pr_value_n', `${nonComp} ruled non-compliant, ${value} awarded on best value`);
+    setText('pr_lines', fmtInt(lines.length));
+
+    const bins = [
+      [-Infinity, -50, ['50%+', 'below'], 's1'], [-50, -30, ['30–50%', 'below'], 's1'], [-30, -20, ['20–30%', 'below'], 's1'],
+      [-20, -10, ['10–20%', 'below'], 's1'], [-10, 0, ['0–10%', 'below'], 's1'], [0, 10, ['0–10%', 'above'], 's2'],
+      [10, 30, ['10–30%', 'above'], 's2'], [30, Infinity, ['30%+', 'above'], 's2'],
+    ].map(([a, b, label, cls]) => ({ label, cls, value: meds.filter((v) => v >= a && v < b).length }));
+    bins.forEach((b) => { b.tip = [`Winner ${b.label.join(' ')} the median other bid`, `${b.value} tenders (${pctOf(b.value, meds.length)})`]; });
+    legend('pr_hist_legend', [['s1', 'Winner bid below the others'], ['s2', 'Winner bid above the others']]);
+    vbars('pr_hist', bins, { aria: 'Contested tenders by how far the winning bid sat from the median of the other bids', height: 220, empty: 'No contested tenders for this selection.' });
+
+    const by = d3.groups(lines.filter((r) => num(r.vs_others_pct) != null && r.brand), (r) => r.brand)
+      .map(([brand, rs]) => ({ brand, n: rs.length, med: d3.median(rs, (r) => num(r.vs_others_pct)), partner: isTrue(rs[0].partner_brand),
+        ex: rs[0].product, tenders: new Set(rs.map((r) => r.tender_no)).size }))
+      .filter((r) => r.n >= 5 && r.tenders >= 2).sort((a, b) => b.n - a.n).slice(0, 14).sort((a, b) => a.med - b.med);
+    dbar('pr_brand', by, {
+      aria: 'Winning unit price against the other bids on the same item, by brand', label: (r) => r.brand + (r.partner ? ' ★' : ''), value: (r) => r.med,
+      tip: (r) => [r.brand + (r.partner ? ' · Seniors IT partner' : ''), `Winning price ${signPct(r.med)} against the median of the other bids`, `${r.n} awarded items in ${r.tenders} tenders`, r.ex ? `e.g. ${r.ex}` : ''].filter(Boolean),
+      empty: 'Too few priced items for this selection.',
+    });
+
+    const brands = [...new Set(lines.map((r) => r.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    table('pr_table', {
+      rows: lines, pageSize: 10, placeholder: 'Search product, brand, entity or winner',
+      sort: { key: 'date', dir: -1 },
+      search: (r) => [r.product, r.brand, r.spec, r.entity, r.winner, r.tender_no, r.area].join(' '),
+      filters: [
+        { id: 'brand', label: 'Brand', options: [['', 'All brands'], ['p', 'Partner brands'], ...brands.slice(0, 60).map((b) => [b, b])],
+          test: (r, v) => !v || (v === 'p' ? isTrue(r.partner_brand) : r.brand === v) },
+        { id: 'riv', label: 'Rival prices', options: [['', 'All awarded items'], ['y', 'With rival prices']], test: (r, v) => !v || num(r.vs_others_pct) != null },
+      ],
+      columns: [
+        { key: 'date', label: 'Awarded', date: true, sortVal: (r) => r.date, render: (r) => r.date ? monthYear(utc(r.date)) : '' },
+        { key: 'brand', label: 'Brand', sortVal: (r) => r.brand, render: (r) => isTrue(r.partner_brand) ? pill(r.brand + ' · partner', 'ok') : r.brand },
+        { key: 'product', label: 'Product', cls: 'ar wrap', render: (r) => { const s = el('span', null, r.product || '—'); if (r.spec) s.title = r.spec; return s; } },
+        { key: 'quantity', label: 'Qty', num: true, sortVal: (r) => num(r.quantity) },
+        { key: 'unit_price', label: 'Unit price (JOD)', num: true, sortVal: (r) => num(r.unit_price), render: (r) => jod(r.unit_price) },
+        { key: 'others_median', label: 'Other bids (median)', num: true, sortVal: (r) => num(r.others_median), render: (r) => r.others_median ? `${jod(r.others_median)} (${r.others_n})` : '' },
+        { key: 'vs_others_pct', label: 'vs others', num: true, sortVal: (r) => num(r.vs_others_pct), render: (r) => { const v = num(r.vs_others_pct); return v == null ? '' : signPct(v); } },
+        { key: 'entity', label: 'Entity', cls: 'ar', sortVal: (r) => r.entity },
+        { key: 'winner', label: 'Winner', cls: 'ar wrap' },
+        { key: 'tender_no', label: 'Tender no.', sortVal: (r) => r.tender_no, render: tenderNo },
+      ],
+    });
+  }
+
+  const KIND = { won: ['ok', 'Won'], price: ['bad', 'Lost on price'], technical: ['warn', 'Lost on technical score'], unknown: ['warn', 'Lost though cheaper than the winner'], pending: ['s0', 'Pending'] };
+  function drawSeniors() {
+    const rows = D.seniors_it;
+    const c = (k) => rows.filter((r) => r.why_kind === k);
+    const lost = rows.filter((r) => r.result === 'lost');
+    const price = c('price'), tech = c('technical'), unk = c('unknown');
+    const notPrice = tech.length + unk.length;
+    const gapMed = d3.median(price, (r) => num(r.gap_to_winner_pct));
+    TAKE.seniors = [`Seniors IT lost ${lost.length} bids: ${price.length} on price, typically ${Math.round(gapMed)}% above the winner, and ${notPrice} where it bid less than the winner${tech.length ? `, ${tech.length === 1 ? 'one' : tech.length} of them on a lower technical score` : ''}.`];
+    say('take_seniors', TAKE.seniors);
+    const host = document.getElementById('sit_summary');
+    host.replaceChildren();
+    const pend = c('pending');
+    const tiles = [
+      ['ok', 'Won', c('won').length, `of ${rows.length} bids seen, 2023–2026`],
+      ['bad', 'Lost on price', price.length, gapMed == null ? '' : `typically ${Math.round(gapMed)}% above the winner`],
+      ['warn', 'Lost though cheaper than the winner', notPrice, tech.length ? `${tech.length} on technical score; no scores published for the rest` : 'no technical scores published'],
+      ['', 'Pending', pend.length, `cheapest bid in ${pend.filter((r) => num(r.our_price_rank) === 1).length} of them`],
+    ];
+    for (const [cls, k, v, n] of tiles) {
+      const d = el('div', 'card tile ' + cls);
+      d.append(el('div', 'k', k), el('div', 'v', fmtInt(v)), el('div', 'n', n));
+      host.appendChild(d);
+    }
+    const order = { price: 0, technical: 1, unknown: 2, pending: 3, won: 4 };
+    const sorted = [...rows].sort((a, b) => (order[a.why_kind] - order[b.why_kind]) || (num(b.gap_to_lowest_pct) - num(a.gap_to_lowest_pct)));
+    legend('sit_legend', Object.values(KIND).filter((k, i, a) => a.findIndex((x) => x[1] === k[1]) === i).map(([cls, l]) => ['dot-' + cls, l]));
+    dots('sit_chart', sorted, {
+      aria: "How far each Seniors IT bid was above the cheapest bid, coloured by result", max: 200, zeroLabel: 'Cheapest',
+      label: (r) => `${r.year} · ${r.title}`, value: (r) => num(r.gap_to_lowest_pct), cls: (r) => 'dot-' + (KIND[r.why_kind] || KIND.pending)[0],
+      tip: (r) => [r.title, r.entity, `Price ${r.our_price_rank} of ${r.bidders}, ${num(r.gap_to_lowest_pct) ? Math.round(num(r.gap_to_lowest_pct)) + '% above the cheapest bid' : 'the cheapest bid'}`, r.why],
+    });
+    table('sit_table', {
+      rows, pageSize: 10, placeholder: 'Search tender, entity or winner',
+      sort: { key: 'why_kind', dir: 1 },
+      search: (r) => [r.title, r.entity, r.winners, r.tender_no, r.area, r.why].join(' '),
+      filters: [{ id: 'res', label: 'Result', options: [['', 'All results'], ['won', 'Won'], ['lost', 'Lost'], ['pending', 'Pending']],
+        test: (r, v) => !v || r.result === v }],
+      columns: [
+        { key: 'title', label: 'Tender', cls: 'ar wrap' },
+        { key: 'entity', label: 'Entity', cls: 'ar', sortVal: (r) => r.entity },
+        { key: 'why_kind', label: 'Result', sortVal: (r) => order[r.why_kind] ?? 5, render: (r) => { const k = KIND[r.why_kind] || KIND.pending; return pill(k[1], k[0] === 's0' ? '' : k[0]); } },
+        { key: 'why', label: 'Why', cls: 'wrap' },
+        { key: 'our_price_rank', label: 'Price rank', num: true, sortVal: (r) => num(r.our_price_rank), render: (r) => r.our_price_rank ? `${r.our_price_rank} of ${r.bidders || '?'}` : '' },
+        { key: 'gap_to_winner_pct', label: 'vs winner', num: true, sortVal: (r) => num(r.gap_to_winner_pct), render: (r) => { const g = num(r.gap_to_winner_pct); return g == null ? '' : signPct(g); } },
+        { key: 'our_tech_score', label: 'Tech score', num: true, sortVal: (r) => num(r.our_tech_score), render: (r) => r.our_tech_score ? `${r.our_tech_score}${r.winner_tech_score ? ' vs ' + r.winner_tech_score : ''}` : '' },
+        { key: 'winners', label: 'Winner', cls: 'ar wrap' },
+        { key: 'tender_no', label: 'Tender no.', sortVal: (r) => r.tender_no, render: tenderNo },
+      ],
+    });
+  }
+
+  function drawH2H() {
+    const rows = D.head_to_head;
+    const total = D.seniors_it.length;
+    const top = rows[0];
+    const always = rows.filter((r) => num(r.met) >= 2 && num(r.they_cheaper) === num(r.met)).sort((a, b) => num(b.met) - num(a.met) || num(b.they_won) - num(a.they_won))[0];
+    TAKE.h2h = top ? [{ name: top.name }, ` met Seniors IT most, in ${top.met} of its ${total} bids, and was cheaper ${top.they_cheaper} times.`]
+      .concat(always ? [' ', { name: always.name }, ` was cheaper every time they met (${always.met} of ${always.met}) and won ${always.they_won} of those tenders.`] : []) : ['No competitor bids seen against Seniors IT.'];
+    say('take_h2h', TAKE.h2h);
+    legend('h2h_legend', [['s2', 'They bid lower than Seniors IT'], ['s1', 'Seniors IT bid lower']]);
+    butterfly('h2h_chart', rows.slice(0, 10), {
+      aria: 'Competitors met most often: how many times each bid lower or higher than Seniors IT', label: (r) => r.name,
+      left: (r) => num(r.they_cheaper) || 0, right: (r) => num(r.we_cheaper) || 0, leftLabel: 'They were cheaper', rightLabel: 'We were cheaper',
+      tip: (r) => [r.name, `Met in ${r.met} tenders; cheaper ${r.they_cheaper}, dearer ${r.we_cheaper}`, `Won ${r.they_won} of the tenders where Seniors IT bid`,
+        r.bids ? `Wins ${r.wins} of ${r.bids} in-scope bids (${Math.round(num(r.win_rate) * 100)}%)` : '', r.top_brands ? `Wins with ${r.top_brands}` : ''].filter(Boolean),
+    });
+    table('h2h_table', {
+      rows, pageSize: 10, placeholder: 'Search company or brand',
+      sort: { key: 'met', dir: -1 },
+      search: (r) => [r.name, r.top_brands, r.top_areas, r.company_no].join(' '),
+      filters: [{ id: 'f', label: 'Head to head', options: [['', 'All companies met'], ['c', 'Cheaper than Seniors IT more often'], ['w', 'Won against Seniors IT']],
+        test: (r, v) => !v || (v === 'c' ? num(r.they_cheaper) > num(r.we_cheaper) : num(r.they_won) > 0) }],
+      columns: [
+        { key: 'name', label: 'Company', cls: 'ar', sortVal: (r) => r.name },
+        { key: 'met', label: 'Met', num: true, sortVal: (r) => num(r.met) },
+        { key: 'they_cheaper', label: 'They were cheaper', num: true, sortVal: (r) => num(r.they_cheaper) },
+        { key: 'we_cheaper', label: 'We were cheaper', num: true, sortVal: (r) => num(r.we_cheaper) },
+        { key: 'they_won', label: 'Won vs us', num: true, sortVal: (r) => num(r.they_won), render: (r) => num(r.they_won) > 0 ? pill(r.they_won, 'bad') : '0' },
+        { key: 'win_rate', label: 'Win rate, all bids', num: true, sortVal: (r) => num(r.win_rate), render: (r) => { const w = num(r.win_rate); return w == null ? '' : `${Math.round(w * 100)}% of ${r.bids}`; } },
+        { key: 'won_value', label: 'Won (JOD)', num: true, sortVal: (r) => num(r.won_value), render: (r) => jod(r.won_value) },
+        { key: 'top_brands', label: 'Wins with', cls: 'wrap' },
+        { key: 'top_areas', label: 'Main areas', cls: 'wrap muted' },
+      ],
+    });
+  }
+
+  function drawLocks() {
+    const rows = byAm(D.brand_specs);
+    const locked = rows.filter((r) => r.locked_brands);
+    const noEq = rows.filter((r) => !isTrue(r.or_equivalent));
+    const partnerLocked = locked.filter((r) => r.locked_brands.split(' | ').some((b) => r.partner_brands.split(' | ').includes(b))).length;
+    const topEnt = d3.rollups(locked, (v) => v.length, (r) => r.entity).sort((a, b) => b[1] - a[1])[0];
+    TAKE.locks = locked.length
+      ? [`${locked.length} tenders locked their specs to one brand with no "or equivalent", ${partnerLocked} of them to a Seniors IT partner brand; `, { name: topEnt[0] }, ` did it most (${topEnt[1]}). Another ${noEq.length - locked.length} named a brand without saying "or equivalent".`]
+      : [`No tender here locked its specs to one brand; ${noEq.length} named a brand without saying "or equivalent".`];
+    say('take_locks', TAKE.locks);
+
+    const partners = new Set(rows.flatMap((r) => r.partner_brands.split(' | ').filter(Boolean)));
+    const bset = (r) => r.brands.split(' | ').filter(Boolean);
+    const lset = (r) => r.locked_brands.split(' | ').filter(Boolean);
+    const ents = d3.rollups(noEq, (v) => v.length, (r) => r.entity).sort((a, b) => b[1] - a[1]).slice(0, 12).map((d) => d[0]);
+    const brandCount = d3.rollups(noEq.flatMap((r) => bset(r)), (v) => v.length, (b) => b).sort((a, b) => b[1] - a[1]);
+    const cols = brandCount.slice(0, 12).map((d) => d[0]);
+    for (const p of partners) if (!cols.includes(p) && brandCount.some((d) => d[0] === p && d[1] >= 2) && cols.length < 15) cols.push(p);
+    const cellMap = new Map();
+    for (const r of noEq) for (const b of bset(r)) {
+      const k = r.entity + '|' + b; const o = cellMap.get(k) || { n: 0, locked: 0, list: [] };
+      o.n += 1; if (lset(r).includes(b)) o.locked += 1; o.list.push(r); cellMap.set(k, o);
+    }
+    legend('lock_legend', [['heat', 'Tenders naming the brand, no "or equivalent"'], ['heat-mark', 'Includes a spec locked to that brand'], ['star', 'Seniors IT partner brand (★)']]);
+    heat('lock_chart', ents, cols, (r, c) => cellMap.get(r + '|' + c) || { n: 0, locked: 0, list: [] }, {
+      aria: 'Entities by brand: tenders whose documents name the brand without "or equivalent"',
+      colLabel: (c) => c + (partners.has(c) ? ' ★' : ''), colClass: (c) => (partners.has(c) ? 'partner' : null), mark: (v) => v.locked > 0,
+      tip: (r, c, v) => [r, `${c}${partners.has(c) ? ' (Seniors IT partner)' : ''}`, `${v.n} tenders name it with no "or equivalent"`, v.locked ? `${v.locked} locked to it outright` : ''].filter(Boolean),
+      empty: 'No brand-specific tenders for this selection.',
+    });
+
+    table('lock_table', {
+      rows, pageSize: 10, placeholder: 'Search entity, brand or tender',
+      sort: { key: 'published', dir: -1 },
+      search: (r) => [r.title, r.entity, r.brands, r.winners, r.tender_no].join(' '),
+      filters: [
+        { id: 'k', label: 'Spec type', options: [['locked', 'Locked to one brand'], ['noeq', 'Brand named, no "or equivalent"'], ['', 'Any brand named']],
+          test: (r, v) => !v || (v === 'locked' ? !!r.locked_brands : !isTrue(r.or_equivalent)) },
+        { id: 'p', label: 'Brand', options: [['', 'Any brand'], ['p', 'Names a partner brand']], test: (r, v) => !v || !!r.partner_brands },
+      ],
+      empty: 'No tenders of this kind for this selection.',
+      columns: [
+        { key: 'published', label: 'Published', date: true, sortVal: (r) => r.published, render: (r) => r.published ? dayMonthYear(utc(r.published)) : '' },
+        { key: 'entity', label: 'Entity', cls: 'ar', sortVal: (r) => r.entity },
+        { key: 'title', label: 'Tender', cls: 'ar wrap' },
+        { key: 'brands', label: 'Brands named', cls: 'wrap', render: (r) => {
+          const s = el('span');
+          bset(r).forEach((b, i) => { if (i) s.append(' '); s.append(lset(r).includes(b) ? pill(b + ' · locked', 'bad') : partners.has(b) ? pill(b + ' · partner', 'ok') : pill(b)); });
+          return s;
+        } },
+        { key: 'or_equivalent', label: '"Or equivalent"', render: (r) => (isTrue(r.or_equivalent) ? 'yes' : 'no') },
+        { key: 'winners', label: 'Winner', cls: 'ar wrap' },
+        { key: 'tender_no', label: 'Tender no.', sortVal: (r) => r.tender_no, render: tenderNo },
+      ],
+    });
+  }
+
+  function drawCompetition() {
+    const t = byAm(D.tenders);
+    const opened = t.filter((r) => num(r.bidders) > 0);
+    const low = opened.filter((r) => num(r.bidders) <= 2);
+    const single = opened.filter((r) => num(r.bidders) === 1);
+    const days = t.map((r) => (r.award_date && r.published ? (utc(r.award_date) - utc(r.published)) / DAY : null)).filter((v) => v != null && v >= 0);
+    const cancelled = t.filter((r) => String(r.status).includes('ملغي')).length;
+    const buyers = byAm(D.buyers);
+    const slow = buyers.filter((r) => num(r.awarded) >= 3 && num(r.tenders) >= 8).sort((a, b) => num(b.median_days_to_award) - num(a.median_days_to_award))[0];
+    TAKE.competition = opened.length
+      ? [`${low.length} of ${opened.length} tenders opened in 2025–26 drew two bidders or fewer (${pctOf(low.length, opened.length)}), and ${single.length} drew just one.`]
+        .concat(slow ? [' ', { name: slow.entity }, ` is the slowest to award, at a typical ${Math.round(num(slow.median_days_to_award))} days.`] : [])
+      : ['No bid openings published for this selection yet.'];
+    say('take_competition', TAKE.competition);
+    setText('cp_low', opened.length ? pctOf(low.length, opened.length) : '—');
+    setText('cp_low_n', `${low.length} of ${opened.length} opened tenders, 2025–26`);
+    setText('cp_single', fmtInt(single.length));
+    setText('cp_days', days.length ? fmtInt(Math.round(d3.median(days))) : '—');
+    setText('cp_days_n', `from publishing to final award, ${days.length} tenders`);
+    setText('cp_cancel', t.length ? pctOf(cancelled, t.length) : '—');
+    setText('cp_cancel_n', `${cancelled} of ${t.length} tenders, 2025–26`);
+
+    const bars = [1, 2, 3, 4, 5, 6].map((n) => {
+      const v = opened.filter((r) => (n < 6 ? num(r.bidders) === n : num(r.bidders) >= 6)).length;
+      const lab = n < 6 ? String(n) : '6+';
+      return { label: [lab, n === 1 ? 'bidder' : 'bidders'], value: v, cls: n <= 2 ? 's1' : 's0', tip: [`${lab} ${n === 1 ? 'bidder' : 'bidders'}`, `${v} tenders (${pctOf(v, opened.length)})`] };
+    });
+    legend('cp_hist_legend', [['s1', 'Low competition: one or two bidders'], ['s0', 'Three or more']]);
+    vbars('cp_hist', bars, { aria: 'Opened in-scope tenders in 2025–26 by number of bidders', height: 210, empty: 'No bid openings for this selection.' });
+
+    const pts = buyers.filter((r) => num(r.tenders) >= 8 && num(r.awarded) >= 3 && num(r.median_days_to_award) != null)
+      .map((r) => ({ ...r, d: num(r.median_days_to_award), c: num(r.cancel_rate) * 100, n: num(r.tenders) }));
+    scatter('cp_scatter', pts, {
+      aria: 'Buying entities by typical days to award and share of tenders cancelled', height: 330,
+      x: (r) => r.d, y: (r) => r.c, r: (r) => r.n, xLabel: 'Typical days from publishing to award', yLabel: 'Cancelled (%)',
+      xfmt: (v) => fmtInt(v), yfmt: (v) => v + '%', label: (r) => (r.entity.length > 26 ? r.entity.slice(0, 25) + '…' : r.entity),
+      named: (rs) => { const a = [...rs].sort((p, q) => q.d - p.d).slice(0, 3); const b = [...rs].sort((p, q) => q.c - p.c).slice(0, 3); return [...new Set([...a, ...b])]; },
+      tip: (r) => [r.entity, `Typical ${r.median_days_to_award} days to award (${r.awarded} awards)`, `${r.cancelled} of ${r.tenders} tenders cancelled (${Math.round(r.c)}%)`,
+        r.low_comp_share !== '' ? `${Math.round(num(r.low_comp_share) * 100)}% drew two bidders or fewer` : ''].filter(Boolean),
+      empty: 'Too few entities with awards for this selection.',
+    });
+
+    const areas = [...new Set(low.map((r) => r.area).filter(Boolean))].sort();
+    table('cp_table', {
+      rows: low, pageSize: 10, placeholder: 'Search title, entity or winner',
+      sort: { key: 'published', dir: -1 },
+      search: (r) => [r.title, r.entity, r.winners, r.tender_no, r.area].join(' '),
+      filters: [
+        { id: 'n', label: 'Bidders', options: [['', 'One or two bidders'], ['1', 'One bidder'], ['2', 'Two bidders']], test: (r, v) => !v || num(r.bidders) === +v },
+        { id: 'fit', label: 'Fit', options: [['', 'Core and adjacent'], ['core', 'Core only'], ['adjacent', 'Adjacent only']], test: (r, v) => !v || r.fit === v },
+        { id: 'area', label: 'Solution area', options: [['', 'All areas'], ...areas.map((a) => [a, a])], test: (r, v) => !v || r.area === v },
+      ],
+      empty: 'No low-competition tenders for this selection.',
+      columns: [
+        { key: 'published', label: 'Published', date: true, sortVal: (r) => r.published, render: (r) => r.published ? dayMonthYear(utc(r.published)) : '' },
+        { key: 'title', label: 'Tender', cls: 'ar wrap' },
+        { key: 'entity', label: 'Entity', cls: 'ar', sortVal: (r) => r.entity },
+        { key: 'fit', label: 'Fit', sortVal: (r) => r.fit, render: (r) => pill(r.fit, r.fit === 'core' ? 'ok' : '') },
+        { key: 'bidders', label: 'Bidders', num: true, sortVal: (r) => num(r.bidders) },
+        { key: 'awarded_value', label: 'Awarded (JOD)', num: true, sortVal: (r) => num(r.awarded_value), render: (r) => jod(r.awarded_value) },
+        { key: 'winners', label: 'Winner', cls: 'ar wrap' },
+        { key: 'tender_no', label: 'Tender no.', sortVal: (r) => r.tender_no, render: tenderNo },
+      ],
+    });
+    table('buyer_table', {
+      rows: buyers, pageSize: 10, placeholder: 'Search entity',
+      sort: { key: 'tenders', dir: -1 },
+      search: (r) => [r.entity, r.account_manager].join(' '),
+      columns: [
+        { key: 'entity', label: 'Entity', cls: 'ar', sortVal: (r) => r.entity },
+        { key: 'account_manager', label: 'Account manager', cls: 'muted', sortVal: (r) => r.account_manager },
+        { key: 'tenders', label: 'Tenders', num: true, sortVal: (r) => num(r.tenders) },
+        { key: 'low_comp_share', label: '≤2 bidders', num: true, sortVal: (r) => num(r.low_comp_share), render: (r) => r.low_comp_share === '' ? '' : `${Math.round(num(r.low_comp_share) * 100)}% of ${r.opened}` },
+        { key: 'median_bidders', label: 'Typical bidders', num: true, sortVal: (r) => num(r.median_bidders) },
+        { key: 'median_days_to_award', label: 'Days to award', num: true, sortVal: (r) => num(r.median_days_to_award), render: (r) => r.median_days_to_award ? `${r.median_days_to_award} (${r.awarded})` : '' },
+        { key: 'cancel_rate', label: 'Cancelled', num: true, sortVal: (r) => num(r.cancel_rate), render: (r) => {
+          const v = Math.round(num(r.cancel_rate) * 100); const s = `${v}% (${r.cancelled})`; return v >= 25 && num(r.tenders) >= 8 ? pill(s, 'warn') : s;
+        } },
+      ],
+    });
+  }
+
+  function drawInsights() {
+    const host = document.getElementById('insight_list');
+    if (!host) return;
+    host.replaceChildren();
+    for (const [id, label] of [['competition', 'Competition'], ['pricing', 'Pricing'], ['locks', 'Brand locks'], ['seniors', 'Our bids'], ['h2h', 'Head to head']]) {
+      const parts = TAKE[id];
+      if (!parts) continue;
+      const li = el('li');
+      const a = el('a', null, label); a.href = '#' + id;
+      const p = el('span');
+      for (const x of parts) p.appendChild(x && typeof x === 'object' ? el('bdi', null, x.name) : document.createTextNode(x));
+      li.append(a, p); host.appendChild(li);
+    }
+  }
+
+  function drawCharts() {
+    drawMarket(); drawRenewals(); drawEntities(); drawCompetitors();
+    drawPricing(); drawSeniors(); drawH2H(); drawLocks(); drawCompetition();
+  }
   function drawAll() {
-    drawKpis(); drawRenewals(); drawMarket(); drawSeniors(); drawEntities();
-    drawCompetitors(); drawInstalledBase(); drawTenders();
+    drawKpis(); drawRenewals(); drawMarket(); drawSeniors(); drawH2H(); drawPricing(); drawLocks(); drawCompetition();
+    drawInsights(); drawEntities(); drawCompetitors(); drawInstalledBase(); drawTenders();
   }
 
   // ---------- navigation: highlight the section in view ----------
@@ -562,7 +1040,8 @@
     clearTimeout(resizeTimer); resizeTimer = setTimeout(() => D && drawCharts(), 150);
   });
 
-  const files = ['tenders', 'renewals', 'seniors_it', 'coverage', 'competitors', 'installed_base'];
+  const files = ['tenders', 'renewals', 'seniors_it', 'coverage', 'competitors', 'installed_base',
+    'prices', 'price_tenders', 'head_to_head', 'brand_specs', 'buyers'];
   Promise.all(files.map((f) => d3.csv(`data/${f}.csv`)))
     .then((sets) => { D = Object.fromEntries(files.map((f, i) => [f, sets[i]])); drawAll(); })
     .catch((err) => {
