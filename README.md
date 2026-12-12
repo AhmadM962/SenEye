@@ -17,6 +17,8 @@ SenEye is a market intelligence dashboard for Jordan's public-sector IT tenders,
 
 Each section opens with a one-sentence takeaway and its charts; the method notes sit behind "About this data" and the tables behind a "Show …" button, so the page reads as summary first, detail on demand. Every chart title has a (?) that explains how to read the chart, on hover or tap.
 
+The look is black and red to match Seniors IT, with the SenEye logo in the top bar, the banner and the browser tab (`assets/logo-*.png`, `assets/favicon.png`). In charts, red marks Seniors IT, its partner brands and openings, and grey marks everything else.
+
 The page follows the device's light or dark setting until someone presses the theme button; that choice is then remembered in the browser.
 
 Each table can be searched, sorted by clicking a column, filtered, and expanded with Show more. Each tender number links to the tender's page on JONEPS; where the data has no link, clicking the number copies it.
