@@ -1107,13 +1107,179 @@
     });
   }
 
+
+  // ---------- Pipeline: annual procurement plans on JONEPS ----------
+  const PL_STATUS = { 'tendered': ['tendered', 'ok'], 'possibly tendered': ['possibly tendered', ''],
+    'not tendered (request date passed)': ['not tendered', 'warn'], 'upcoming': ['upcoming', ''], 'no date': ['no date', ''] };
+  const plOpen = (r) => r.status !== 'tendered' && r.status !== 'possibly tendered';
+  function drawPipeline() {
+    if (!D.pipeline) return;
+    const all = byAm(D.pipeline);
+    const years = [...new Set(D.pipeline.map((r) => r.fiscal_year).filter(Boolean))].sort().reverse();
+    const yNow = String(new Date().getFullYear());
+    const focus = years.filter((y) => y >= yNow).sort();  // this year's and next year's plans
+    const rows = all.filter((r) => focus.includes(r.fiscal_year));
+    const open = rows.filter(plOpen);
+    const core = rows.filter((r) => r.fit === 'core');
+    const budgetBy = new Map((D.it_budget || []).filter((b) => b.entity_code).map((b) => [b.entity_code, b]));
+    const ents = d3.rollups(open, (v) => ({ n: v.length, core: v.filter((r) => r.fit === 'core').length, code: v[0].entity_code }), (r) => r.entity)
+      .map(([entity, o]) => ({ entity, ...o })).sort((a, b) => b.n - a.n);
+    const planEnts = new Set(rows.map((r) => r.entity));
+    const next = String(+yNow + 1);
+    const nextEnts = new Set(all.filter((r) => r.fiscal_year === next).map((r) => r.entity));
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    set('pl_items', fmtInt(rows.length)); set('pl_core', fmtInt(core.length)); set('pl_open', fmtInt(open.length));
+    set('pl_ent', fmtInt(planEnts.size));
+    set('pl_items_n', focus.length ? `in ${focus.join(' and ')} plans` : '');
+    const overdue = open.filter((r) => r.status.startsWith('not tendered')).length;
+    set('pl_open_n', `${fmtInt(overdue)} past their planned request date`);
+    set('pl_ent_n', nextEnts.size ? `${fmtInt(nextEnts.size)} already published a ${next} plan` : '');
+    const topNext = d3.rollups(all.filter((r) => r.fiscal_year === next), (v) => v.length, (r) => r.entity).sort((a, b) => b[1] - a[1])[0];
+    say('take_pipeline', rows.length
+      ? [`Entities' ${focus.join(' and ')} procurement plans list ${fmtInt(rows.length)} in-scope purchases, ${fmtInt(core.length)} of them core. ${fmtInt(open.length)} have no matching tender yet. `,
+        ents[0] ? { name: ents[0].entity } : '', ents[0] ? ` has the most still to tender (${fmtInt(ents[0].n)}).` : '',
+        nextEnts.size ? ` ${fmtInt(nextEnts.size)} entities have already planned ${next}` : '',
+        topNext ? [', led by ', { name: topNext[0] }, ` with ${fmtInt(topNext[1])} in-scope items.`] : (nextEnts.size ? '.' : '')].flat()
+      : ['No in-scope planned purchases for this selection.']);
+    hbar('pl_chart', ents.slice(0, 12), {
+      aria: 'Entities by planned in-scope purchases not yet tendered', label: (r) => r.entity, value: (r) => r.n, fmt: fmtInt, labelShare: 0.5,
+      tip: (r) => {
+        const b = budgetBy.get(r.code);
+        return [r.entity, `${fmtInt(r.n)} planned items not tendered yet`, `${fmtInt(r.core)} core · ${fmtInt(r.n - r.core)} adjacent`]
+          .concat(b && num(b.it_2027) ? [`IT budget 2027: ${short(num(b.it_2027))} JOD`] : []);
+      },
+      empty: 'No planned purchases waiting to be tendered for this selection.',
+    });
+    const areas = [...new Set(all.map((r) => r.area).filter(Boolean))].sort();
+    const statusOpts = [['open', 'Not tendered yet'], ['', 'Any status'], ['tendered', 'Tendered'], ['possibly tendered', 'Possibly tendered'],
+      ['not tendered (request date passed)', 'Request date passed'], ['upcoming', 'Upcoming']];
+    table('pl_table', {
+      rows: all, pageSize: 15, placeholder: 'Search item, entity, brand or tender',
+      sort: { key: 'request_date', dir: 1 },
+      search: (r) => [r.item, r.entity, r.classification, r.partner_brands, r.other_brands, r.tender_title, r.tender_no, r.plan_no].join(' '),
+      filters: [
+        { id: 'fy', label: 'Plan year', options: [[focus.join(','), focus.join(' + ') || 'Current'], ['', 'All years'], ...years.map((y) => [y, y])],
+          test: (r, v) => !v || v.split(',').includes(r.fiscal_year) },
+        { id: 'st', label: 'Status', options: statusOpts, test: (r, v) => !v || (v === 'open' ? plOpen(r) : r.status === v) },
+        { id: 'fit', label: 'Fit', options: [['', 'Core and adjacent'], ['core', 'Core only'], ['adjacent', 'Adjacent only']], test: (r, v) => !v || r.fit === v },
+        { id: 'area', label: 'Solution area', options: [['', 'All areas'], ...areas.map((a) => [a, a])], test: (r, v) => !v || r.area === v },
+      ],
+      empty: 'No planned purchases match.',
+      columns: [
+        { key: 'request_date', label: 'Request', date: true, sortVal: (r) => r.request_date || '9999', render: (r) => r.request_date ? monthYear(utc(r.request_date)) : '—' },
+        { key: 'item', label: 'Planned purchase', cls: 'ar wrap', render: (r) => {
+          const s = el('span', null, r.item);
+          if (r.partner_brands) for (const b of r.partner_brands.split(' | ')) { s.appendChild(document.createTextNode(' ')); s.appendChild(pill(b + ' · partner', 'ok')); }
+          if (r.classification) { s.appendChild(el('br')); s.appendChild(el('span', 'muted', r.classification.replace(/^\[\d+\]\s*/, ''))); }
+          return s;
+        } },
+        { key: 'entity', label: 'Entity', cls: 'ar', sortVal: (r) => r.entity },
+        { key: 'fit', label: 'Fit', sortVal: (r) => r.fit, render: (r) => pill(r.fit, r.fit === 'core' ? 'ok' : '') },
+        { key: 'est_cost', label: 'Est. cost (JOD)', num: true, sortVal: (r) => num(r.est_cost), render: (r) => num(r.est_cost) ? jod(r.est_cost) : '' },
+        { key: 'status', label: 'Status', sortVal: (r) => r.status, render: (r) => {
+          const [t, c] = PL_STATUS[r.status] || [r.status, ''];
+          const s = el('span'); s.appendChild(pill(t, c));
+          if (r.tender_title) {
+            s.appendChild(el('br'));
+            const label = (r.tender_no ? r.tender_no + ' · ' : '') + r.tender_title.slice(0, 70);
+            if (r.tender_url) { const a = el('a', 'muted ar', label); a.href = r.tender_url; a.target = '_blank'; a.rel = 'noopener'; s.appendChild(a); }
+            else s.appendChild(el('span', 'muted ar', label));
+          }
+          return s;
+        } },
+        { key: 'fiscal_year', label: 'Plan', sortVal: (r) => r.plan_no, render: (r) => {
+          const s = el('span', null, r.fiscal_year); s.title = r.plan_no + (r.plan_published ? ' · published ' + r.plan_published : ' · not yet on the public list');
+          if (!r.plan_published) { s.appendChild(document.createTextNode(' ')); s.appendChild(pill('draft', '')); }
+          return s;
+        } },
+      ],
+    });
+  }
+
+  // ---------- IT budget 2027: Draft General Budget Law ----------
+  function drawBudget() {
+    if (!D.it_budget || !D.it_budget.length) return;
+    const rows = byAm(D.it_budget).filter((r) => num(r.it_2027) || num(r.it_2026_reest));
+    const projects = byAm(D.budget_projects || []);
+    const tot27 = d3.sum(rows, (r) => num(r.it_2027));
+    const comparable = rows.filter((r) => !r.note.startsWith('no 2026'));
+    const c27 = d3.sum(comparable, (r) => num(r.it_2027)), c26 = d3.sum(comparable, (r) => num(r.it_2026_reest));
+    const up = comparable.filter((r) => num(r.it_2027) > num(r.it_2026_reest));
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    set('bg_total', short(tot27) + ' JOD'); set('bg_total_n', `${fmtInt(rows.length)} entities in the draft budget`);
+    const pc = c26 ? Math.round(100 * (c27 - c26) / c26) : null;
+    set('bg_change', pc == null ? '—' : (pc > 0 ? '+' : '') + pc + '%');
+    set('bg_change_n', c26 ? `${short(c27)} vs ${short(c26)} JOD (2026 re-estimate)` : '');
+    set('bg_up', fmtInt(up.length)); set('bg_up_n', `of ${fmtInt(comparable.length)} with 2026 figures`);
+    const top = projects[0];
+    set('bg_top', top ? top.project : '—');
+    say('bg_top_n', top ? [`${short(num(top.it_2027))} JOD · `, { name: top.entity }] : []);
+    const sorted = rows.slice().sort((a, b) => num(b.it_2027) - num(a.it_2027));
+    const grow = comparable.filter((r) => num(r.it_2026_reest) >= 200000 && r !== sorted[0]).sort((a, b) => (num(b.it_2027) - num(b.it_2026_reest)) - (num(a.it_2027) - num(a.it_2026_reest)))[0];
+    say('take_budget', rows.length
+      ? [`The draft 2027 budget gives ${short(tot27)} JOD to IT across ${fmtInt(rows.length)} entities`,
+        pc != null ? `, ${pc >= 0 ? 'up' : 'down'} ${Math.abs(pc)}% on 2026 where both years exist. ` : '. ',
+        sorted[0] ? { name: sorted[0].entity } : '', sorted[0] ? ` has the largest IT budget (${short(num(sorted[0].it_2027))} JOD)` : '',
+        grow ? ['; after it, ', { name: grow.entity }, ` adds the most, +${short(num(grow.it_2027) - num(grow.it_2026_reest))} JOD.`] : ['.']].flat()
+      : ['No IT budget lines for this selection.']);
+    hbar('bg_chart', sorted.slice(0, 12), {
+      aria: 'Entities by 2027 IT budget', label: (r) => r.entity, value: (r) => num(r.it_2027), fmt: (v) => short(v), labelShare: 0.5,
+      tip: (r) => [r.entity, `2027: ${fmtJod(num(r.it_2027))} JOD`,
+        r.note.startsWith('no 2026') ? 'new chapter in 2027: no 2026 figures' : `2026 re-estimate: ${fmtJod(num(r.it_2026_reest))} JOD${r.change_pct !== '' ? ` (${num(r.change_pct) > 0 ? '+' : ''}${r.change_pct}%)` : ''}`]
+        .concat(r.top_project ? [`Largest: ${r.top_project}`] : []),
+      empty: 'No IT budget lines for this selection.',
+    });
+    const change = (r) => {
+      if (r.note.startsWith('no 2026')) return pill('new chapter', '');
+      if (!num(r.it_2026_reest)) return pill('new', 'ok');
+      const p = num(r.change_pct); return pill((p > 0 ? '+' : '') + r.change_pct + '%', p > 0 ? 'ok' : (p < 0 ? 'bad' : ''));
+    };
+    table('bg_table', {
+      rows, pageSize: 15, placeholder: 'Search entity or project',
+      sort: { key: 'it_2027', dir: -1 },
+      search: (r) => [r.entity, r.budget_entity, r.top_project, r.chapter].join(' '),
+      filters: [{ id: 'dir', label: 'Change', options: [['', 'All entities'], ['up', 'Spending more'], ['down', 'Spending less']],
+        test: (r, v) => !v || (v === 'up' ? num(r.it_2027) > num(r.it_2026_reest) && !r.note.startsWith('no 2026') : num(r.it_2027) < num(r.it_2026_reest)) }],
+      empty: 'No entities match.',
+      columns: [
+        { key: 'entity', label: 'Entity', cls: 'ar wrap', sortVal: (r) => r.entity, render: (r) => {
+          const s = el('span', null, r.entity);
+          if (r.budget_entity && r.budget_entity !== r.entity) { s.appendChild(el('br')); s.appendChild(el('span', 'muted', `${r.chapter} · ${r.budget_entity}`)); }
+          return s;
+        } },
+        { key: 'it_2027', label: '2027 (JOD)', num: true, sortVal: (r) => num(r.it_2027), render: (r) => jod(r.it_2027) },
+        { key: 'it_2026_reest', label: '2026 re-est.', num: true, sortVal: (r) => num(r.it_2026_reest), render: (r) => jod(r.it_2026_reest) },
+        { key: 'change_pct', label: 'Change', sortVal: (r) => r.note.startsWith('no 2026') ? -1e9 : num(r.it_2027) - num(r.it_2026_reest), render: change },
+        { key: 'cat_software_2027', label: 'Software', num: true, sortVal: (r) => num(r.cat_software_2027), render: (r) => jod(r.cat_software_2027) },
+        { key: 'cat_servers_network_2027', label: 'Servers & network', num: true, sortVal: (r) => num(r.cat_servers_network_2027), render: (r) => jod(r.cat_servers_network_2027) },
+        { key: 'top_project', label: 'Largest IT project', cls: 'ar wrap', sortVal: (r) => num(r.top_project_2027), render: (r) => r.top_project ? `${r.top_project} · ${short(num(r.top_project_2027))}` : '' },
+      ],
+    });
+    table('bgp_table', {
+      rows: projects, pageSize: 15, placeholder: 'Search project or entity',
+      sort: { key: 'it_2027', dir: -1 },
+      search: (r) => [r.project, r.programme, r.entity, r.budget_entity].join(' '),
+      empty: 'No IT projects match.',
+      columns: [
+        { key: 'project', label: 'Project', cls: 'ar wrap', sortVal: (r) => r.project, render: (r) => {
+          const s = el('span', null, r.project); s.appendChild(el('br')); s.appendChild(el('span', 'muted', r.programme)); return s;
+        } },
+        { key: 'entity', label: 'Entity', cls: 'ar', sortVal: (r) => r.entity },
+        { key: 'it_2027', label: '2027 (JOD)', num: true, sortVal: (r) => num(r.it_2027), render: (r) => jod(r.it_2027) },
+        { key: 'it_2026', label: '2026 re-est.', num: true, sortVal: (r) => num(r.it_2026), render: (r) => jod(r.it_2026) },
+        { key: 'it_2028', label: '2028 ind.', num: true, sortVal: (r) => num(r.it_2028), render: (r) => jod(r.it_2028) },
+        { key: 'categories', label: 'IT lines', sortVal: (r) => r.categories, render: (r) => r.it_by_name === 'yes' && !r.categories ? 'whole project (IT by name)' : (r.categories || '').replace(/_/g, ' ').replace(/ \| /g, ', ') },
+      ],
+    });
+  }
+
   function drawCharts() {
     drawMarket(); drawRenewals(); drawEntities(); drawCompetitors();
-    drawPricing(); drawSeniors(); drawH2H(); drawLocks(); drawCompetition(); drawOutside();
+    drawPricing(); drawSeniors(); drawH2H(); drawLocks(); drawCompetition(); drawOutside(); drawPipeline(); drawBudget();
   }
   function drawAll() {
     drawKpis(); drawRenewals(); drawMarket(); drawSeniors(); drawH2H(); drawPricing(); drawLocks(); drawCompetition();
-    drawInsights(); drawEntities(); drawCompetitors(); drawInstalledBase(); drawTenders(); drawOutside();
+    drawInsights(); drawEntities(); drawCompetitors(); drawInstalledBase(); drawTenders(); drawOutside(); drawPipeline(); drawBudget();
   }
 
   // ---------- light / dark theme switch, remembered on this device ----------
@@ -1215,7 +1381,7 @@
 
   const files = ['tenders', 'renewals', 'seniors_it', 'coverage', 'competitors', 'installed_base',
     'prices', 'price_tenders', 'head_to_head', 'brand_specs', 'buyers'];
-  const optional = ['outside'];  // missing file: the section shows empty instead of the page failing
+  const optional = ['outside', 'pipeline', 'it_budget', 'budget_projects'];  // missing file: the section shows empty instead of the page failing
   Promise.all([...files.map((f) => d3.csv(`data/${f}.csv`)), ...optional.map((f) => d3.csv(`data/${f}.csv`).catch(() => []))])
     .then((sets) => { D = Object.fromEntries([...files, ...optional].map((f, i) => [f, sets[i]])); drawAll(); })
     .catch((err) => {

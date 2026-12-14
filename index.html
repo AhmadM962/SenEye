@@ -36,6 +36,8 @@
       <a href="#installed">Installed base</a>
       <a href="#tenders">Tenders</a>
       <a href="#outside">Outside JONEPS</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#budget">IT budget 2027</a>
       <a href="#notes">Notes</a>
     </div>
     <label class="am">
@@ -286,10 +288,52 @@
     <details class="details card" open><summary>Show the <span data-count="ox_table">—</span> tenders</summary><div id="ox_table"></div></details>
   </section>
 
+  <section id="pipeline" class="sect">
+    <div class="sect-head">
+      <div class="eyebrow">Forward look</div>
+      <h2>What entities plan to buy</h2>
+      <p class="take" id="take_pipeline"></p>
+      <details class="about"><summary>About this data</summary><p>Each entity's annual procurement plan on JONEPS (the items it intends to buy that fiscal year, with the month it expects to send the purchase request), rated with the same Seniors IT fit rules as tenders. Plans are numbered by the year they were created, so next year's plans appear from about October; SenEye reads them by plan number, including plans not yet shown on JONEPS's public list. Where the plan's table is a stub, the items come from the attached spreadsheet, which also gives an estimated cost when the entity filled it in. Each item is compared with the same entity's tenders on JONEPS and its own website: <b>tendered</b> = a close match; <b>possibly tendered</b> = a partial match worth checking; <b>not tendered</b> = no match and the planned request date has passed. Matching is by wording, so treat it as a lead, not proof.</p></details>
+    </div>
+    <div class="tiles small">
+      <div class="card tile accent"><div class="k" id="pl_k_items">In-scope planned items</div><div class="v" id="pl_items">—</div><div class="n" id="pl_items_n"></div></div>
+      <div class="card tile"><div class="k">Core</div><div class="v" id="pl_core">—</div><div class="n">Seniors IT solution areas or partner brands</div></div>
+      <div class="card tile warn"><div class="k">Not tendered yet</div><div class="v" id="pl_open">—</div><div class="n" id="pl_open_n"></div></div>
+      <div class="card tile"><div class="k">Entities with a plan</div><div class="v" id="pl_ent">—</div><div class="n" id="pl_ent_n"></div></div>
+    </div>
+    <div class="card">
+      <h3 data-help="Entities ranked by in-scope items in their plan for the selected year that have no matching tender yet. Hover or tap a bar for the split between core and adjacent and the entity's IT budget for 2027.">Entities with the most planned IT purchases not yet tendered</h3>
+      <div class="chart" id="pl_chart"></div>
+    </div>
+    <details class="details card" open><summary>Show the <span data-count="pl_table">—</span> planned items</summary><div id="pl_table"></div></details>
+  </section>
+
+  <section id="budget" class="sect">
+    <div class="sect-head">
+      <div class="eyebrow">Forward look</div>
+      <h2>IT budget 2027</h2>
+      <p class="take" id="take_budget"></p>
+      <details class="about"><summary>About this data</summary><p>From the Draft General Budget Law 2027 published by the General Budget Department (one PDF per budget chapter: ministries, departments and the government units listed with them). IT spending is the sum of the budget lines for software and systems, software licences, computers and peripherals, servers and computer networks, computing and internet, and communications and electronic security equipment, plus the whole budget of capital projects whose name is clearly IT (digital transformation, e-government, computerisation...). 2027 is the draft estimate; it is compared with the 2026 re-estimate. A draft budget can change before Parliament passes it, and entities outside the general budget (most state companies, municipalities, universities) are not included. A chapter that is new in 2027 has no 2026 figures to compare.</p></details>
+    </div>
+    <div class="tiles small">
+      <div class="card tile accent"><div class="k">IT budget 2027</div><div class="v" id="bg_total">—</div><div class="n" id="bg_total_n"></div></div>
+      <div class="card tile"><div class="k">Change vs 2026</div><div class="v" id="bg_change">—</div><div class="n" id="bg_change_n"></div></div>
+      <div class="card tile"><div class="k">Entities spending more</div><div class="v" id="bg_up">—</div><div class="n" id="bg_up_n"></div></div>
+      <div class="card tile"><div class="k">Biggest IT project</div><div class="v ar" id="bg_top" style="font-size:1.05rem;line-height:1.35">—</div><div class="n" id="bg_top_n"></div></div>
+    </div>
+    <div class="card">
+      <h3 data-help="Entities ranked by their 2027 IT budget in the draft General Budget. Hover or tap a bar for the 2026 re-estimate, the change and the largest IT project.">Biggest IT budgets in 2027</h3>
+      <div class="chart" id="bg_chart"></div>
+    </div>
+    <details class="details card" open><summary>Show the <span data-count="bg_table">—</span> entities</summary><div id="bg_table"></div></details>
+    <details class="details card"><summary>Show the <span data-count="bgp_table">—</span> IT projects</summary><div id="bgp_table"></div></details>
+  </section>
+
   <section id="notes" class="sect">
     <details class="details card notes">
       <summary>How these numbers are made</summary>
       <p>Source: JONEPS public tender lists, award decisions, bid-opening results and tender documents, harvested read-only and analysed by SenEye's scripts. Fit comes from Seniors IT's portfolio profile: <b>core</b> = a solution area Seniors IT sells or a partner brand; <b>adjacent</b> = other IT infrastructure or cyber; PCs, printers, CCTV and software development are left out. Award values come from final award decisions; 8 totals with obvious data-entry slips on JONEPS were corrected to quantity × unit price. Renewal dates whose term was not stated anywhere assume a yearly cycle. Entities that do not publish on JONEPS are not included yet.</p>
+      <p>Pipeline and IT budget 2027 look forward: annual procurement plans from JONEPS (read by plan number, including next year's plans as soon as entities create them) and the IT lines of the Draft General Budget Law 2027 from the General Budget Department.</p>
       <p>Seniors IT's bids are those JONEPS shows under supplier no. 200123160 in published bid-opening results. Tenders still before opening show no bidders yet, and bids made under a partner's or consortium's name, or off JONEPS, don't appear here.</p>
       <p>Sales insights (Competition, Pricing, Brand locks, Our bids, Head to head) use in-scope tenders from every year SenEye has harvested, mostly 2023–2026: bid openings for 582 of them, award lines with brands and unit prices for 403, item prices from every bidder for 568, tender documents for 588, and technical scores for only 32. The account manager filter applies wherever a figure belongs to an entity; Seniors IT's own bids, head to head and competitors are shown in full.</p>
       <p>Each tender number links to the tender's page on JONEPS, built from the same details SenEye's scripts use to open it. A few tenders have no such details yet; clicking their number copies it instead. Entities that JONEPS lists under more than one name or without an entity code are shown under one name.</p>

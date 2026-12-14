@@ -195,6 +195,7 @@ def main():
 
     insights(args, canon, tenders)
     outside(canon)
+    pipeline(canon)
 
 
 # ---------------------------------------------------------------------------
@@ -565,6 +566,65 @@ def outside(canon):
     write("outside.csv", out, ["published", "year", "deadline", "title", "entity", "entity_en", "category",
                                "account_manager", "fit", "area", "updates", "source", "tender_no", "url", "documents",
                                "summary"])
+
+
+
+# ---------------------------------------------------------------------------
+# Phase 3: Pipeline (JONEPS annual procurement plans) and IT budget (draft General Budget)
+# ---------------------------------------------------------------------------
+def read_src(rel):
+    path = SRC / rel
+    if not path.exists():
+        print(f"  (missing {path}, skipped)")
+        return []
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def pipeline(canon):
+    rows = read_src("intel/pipeline.csv")
+    out = []
+    for r in rows:
+        name, code, am = canon(r["entity"], r["entity_code"], r["account_manager"])
+        out.append(dict(r, entity=name, entity_code=code, account_manager=am))
+    write("pipeline.csv", out, ["fiscal_year", "entity", "entity_code", "account_manager", "item", "classification",
+                                "method", "request_date", "est_cost", "fit", "area", "partner_brands", "other_brands",
+                                "status", "match_score", "tender_no", "tender_title", "tender_published",
+                                "tender_source", "tender_url", "plan_no", "plan_published", "first_seen"])
+    year = max((p.name for p in (SRC / "budget").glob("20*") if (p / "it_budget.csv").exists()), default="")
+    if not year:
+        return
+    bud = []
+    for r in read_src(f"budget/{year}/it_budget.csv"):
+        if not num(r["it_2027"] if "it_2027" in r else 0) and not num(r.get("it_2026_reest")):
+            continue
+        name, code, am = canon(r["entity_name_joneps"] or r["entity"], r["entity_code"], r["account_manager"])
+        bud.append(dict(r, budget_entity=r["entity"], entity=name if code else r["entity"], entity_code=code,
+                        account_manager=am, year=year))
+    write("it_budget.csv", bud, ["year", "chapter", "budget_entity", "entity", "entity_code", "account_manager",
+                                 "it_2027", "it_2026_reest", "it_2026_budget", "it_2025_actual", "change_2027_vs_2026",
+                                 "change_pct", "note", "cat_software_2027", "cat_servers_network_2027",
+                                 "cat_computers_2027", "cat_it_operations_2027", "cat_comms_security_2027",
+                                 "it_projects", "top_project", "top_project_2027"])
+    ams = {r["chapter"]: (r["entity"], r["account_manager"]) for r in bud}
+    pr = []
+    for r in read_src(f"budget/{year}/it_projects.csv"):
+        ent, am = ams.get(r["chapter"], (r["entity"], "Unassigned"))
+        named = r.get("it_by_name") == "yes"
+        v27 = max(num(r["it_y2027_est"]) or 0, (num(r["total_y2027_est"]) or 0) if named else 0)
+        v26 = max(num(r["it_y2026_reest"]) or 0, (num(r["total_y2026_reest"]) or 0) if named else 0)
+        if not v27 and not v26:
+            continue
+        pr.append({"year": year, "chapter": r["chapter"], "entity": ent, "budget_entity": r["entity"],
+                   "account_manager": am, "programme": r["programme"], "project": r["project"],
+                   "it_by_name": r.get("it_by_name", ""), "categories": r["categories"], "funding": r["funding"],
+                   "it_2027": int(v27), "it_2026": int(v26), "it_2028": int(max(num(r["it_y2028_ind"]) or 0,
+                   (num(r["total_y2028_ind"]) or 0) if named else 0)),
+                   "it_lines_2027": r["it_y2027_est"], "project_total_2027": r["total_y2027_est"]})
+    pr.sort(key=lambda r: -r["it_2027"])
+    write("budget_projects.csv", pr, ["year", "chapter", "entity", "budget_entity", "account_manager", "programme",
+                                      "project", "it_by_name", "categories", "funding", "it_2027", "it_2026",
+                                      "it_2028", "it_lines_2027", "project_total_2027"])
 
 
 if __name__ == "__main__":
