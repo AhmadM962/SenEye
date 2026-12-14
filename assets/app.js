@@ -1273,13 +1273,79 @@
     });
   }
 
+
+  // ---------- Donor-funded procurement (World Bank, TED) ----------
+  function drawDonors() {
+    if (!D.donors || !D.donors.length) return;
+    const rows = byAm(D.donors);
+    const open = rows.filter((r) => r.open === 'yes');
+    const awards = rows.filter((r) => r.notice_type === 'Contract Award' && r.award);
+    const RATE = { JOD: 1, USD: 0.709, EUR: 0.77 };
+    const jodOf = (a) => { const m = /^([A-Z]{3})\s*([\d,.]+)/.exec(a || ''); return m ? num(m[2]) * (RATE[m[1]] || 0) : 0; };
+    const val = d3.sum(awards, (r) => jodOf(r.award));
+    const W = (D.donor_winners || []).filter((w) => num(w.won) > 0);
+    const sit = (D.donor_winners || []).find((w) => w.seniors_it === 'yes');
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    set('dn_n', fmtInt(rows.length));
+    const yrs = d3.extent(rows.map((r) => r.year).filter(Boolean));
+    set('dn_n_n', yrs[0] ? `World Bank and EU, ${yrs[0]}–${yrs[1]}` : '');
+    set('dn_open', fmtInt(open.length));
+    set('dn_val', short(val) + ' JOD'); set('dn_val_n', `${fmtInt(awards.length)} awards with a value`);
+    set('dn_sit', sit ? `${fmtInt(num(sit.won))} won` : '—');
+    set('dn_sit_n', sit ? `of ${fmtInt(num(sit.bids))} bids · ${short(num(sit.won_value_jod))} JOD` : 'no donor-funded bids on record');
+    const top = W[0];
+    say('take_donors', rows.length
+      ? [`${fmtInt(rows.length)} in-scope notices since ${yrs[0]} came through donor-funded projects, mostly outside JONEPS; ${fmtInt(open.length)} are open now. `,
+        top ? { name: top.bidder } : '', top ? ` won the most donor-funded IT business (${short(num(top.won_value_jod))} JOD, ${fmtInt(num(top.won))} contracts).` : '',
+        sit ? ` Seniors IT won ${fmtInt(num(sit.won))} of its ${fmtInt(num(sit.bids))} bids.` : ''].flat()
+      : ['No in-scope donor-funded notices for this selection.']);
+    hbar('dn_chart', W.slice(0, 12), {
+      aria: 'Companies by value of donor-funded IT contracts won', label: (r) => r.bidder, value: (r) => num(r.won_value_jod), fmt: (v) => short(v), labelShare: 0.45,
+      tip: (r) => [r.bidder, `${short(num(r.won_value_jod))} JOD won`, `${fmtInt(num(r.won))} wins from ${fmtInt(num(r.bids))} bids`],
+      empty: 'No donor-funded awards with a winner.',
+    });
+    const areas = [...new Set(rows.map((r) => r.area).filter(Boolean))].sort();
+    const types = [...new Set(rows.map((r) => r.notice_type).filter(Boolean))].sort();
+    table('dn_table', {
+      rows, pageSize: 15, placeholder: 'Search title, entity, project or winner',
+      sort: { key: 'published', dir: -1 },
+      search: (r) => [r.title, r.entity, r.implementing_agency, r.buyer, r.project, r.winners, r.notice_id].join(' '),
+      filters: [
+        { id: 'src', label: 'Source', options: [['', 'World Bank and EU'], ['World Bank', 'World Bank'], ['TED (EU)', 'EU (TED)']], test: (r, v) => !v || r.source === v },
+        { id: 'type', label: 'Notice type', options: [['', 'All notice types'], ['open', 'Open now'], ...types.map((t) => [t, t])], test: (r, v) => !v || (v === 'open' ? r.open === 'yes' : r.notice_type === v) },
+        { id: 'fit', label: 'Fit', options: [['', 'Core and adjacent'], ['core', 'Core only'], ['adjacent', 'Adjacent only']], test: (r, v) => !v || r.fit === v },
+        { id: 'area', label: 'Solution area', options: [['', 'All areas'], ...areas.map((a) => [a, a])], test: (r, v) => !v || r.area === v },
+      ],
+      empty: 'No donor-funded notices match.',
+      columns: [
+        { key: 'published', label: 'Published', date: true, sortVal: (r) => r.published, render: (r) => r.published ? dayMonthYear(utc(r.published)) : '' },
+        { key: 'title', label: 'Notice', cls: 'wrap', render: (r) => {
+          const s = el('span');
+          const a = el('a', null, r.title); a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; s.appendChild(a);
+          if (r.open === 'yes') { s.appendChild(document.createTextNode(' ')); s.appendChild(pill('open', 'ok')); }
+          s.appendChild(el('br')); s.appendChild(el('span', 'muted', [r.source, r.notice_type, r.project].filter(Boolean).join(' · ')));
+          return s;
+        } },
+        { key: 'entity', label: 'Entity', cls: 'ar wrap', sortVal: (r) => r.entity },
+        { key: 'fit', label: 'Fit', sortVal: (r) => r.fit, render: (r) => pill(r.fit, r.fit === 'core' ? 'ok' : '') },
+        { key: 'deadline', label: 'Deadline', date: true, sortVal: (r) => r.deadline, render: (r) => r.deadline ? dayMonthYear(utc(r.deadline)) : '' },
+        { key: 'award', label: 'Award', sortVal: (r) => jodOf(r.award), render: (r) => {
+          if (!r.winners) return r.award || '';
+          const s = el('span', null, r.award || '');
+          for (const w of r.winners.split(' | ')) { s.appendChild(el('br')); s.appendChild(/SENIORS IT/i.test(w) ? pill(w + ' · Seniors IT', 'ok') : el('span', 'muted', w)); }
+          return s;
+        } },
+      ],
+    });
+  }
+
   function drawCharts() {
     drawMarket(); drawRenewals(); drawEntities(); drawCompetitors();
-    drawPricing(); drawSeniors(); drawH2H(); drawLocks(); drawCompetition(); drawOutside(); drawPipeline(); drawBudget();
+    drawPricing(); drawSeniors(); drawH2H(); drawLocks(); drawCompetition(); drawOutside(); drawPipeline(); drawBudget(); drawDonors();
   }
   function drawAll() {
     drawKpis(); drawRenewals(); drawMarket(); drawSeniors(); drawH2H(); drawPricing(); drawLocks(); drawCompetition();
-    drawInsights(); drawEntities(); drawCompetitors(); drawInstalledBase(); drawTenders(); drawOutside(); drawPipeline(); drawBudget();
+    drawInsights(); drawEntities(); drawCompetitors(); drawInstalledBase(); drawTenders(); drawOutside(); drawPipeline(); drawBudget(); drawDonors();
   }
 
   // ---------- light / dark theme switch, remembered on this device ----------
@@ -1381,7 +1447,7 @@
 
   const files = ['tenders', 'renewals', 'seniors_it', 'coverage', 'competitors', 'installed_base',
     'prices', 'price_tenders', 'head_to_head', 'brand_specs', 'buyers'];
-  const optional = ['outside', 'pipeline', 'it_budget', 'budget_projects'];  // missing file: the section shows empty instead of the page failing
+  const optional = ['outside', 'pipeline', 'it_budget', 'budget_projects', 'donors', 'donor_winners'];  // missing file: the section shows empty instead of the page failing
   Promise.all([...files.map((f) => d3.csv(`data/${f}.csv`)), ...optional.map((f) => d3.csv(`data/${f}.csv`).catch(() => []))])
     .then((sets) => { D = Object.fromEntries([...files, ...optional].map((f, i) => [f, sets[i]])); drawAll(); })
     .catch((err) => {

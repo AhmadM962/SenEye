@@ -38,6 +38,7 @@
       <a href="#outside">Outside JONEPS</a>
       <a href="#pipeline">Pipeline</a>
       <a href="#budget">IT budget 2027</a>
+      <a href="#donors">Donor-funded</a>
       <a href="#notes">Notes</a>
     </div>
     <label class="am">
@@ -329,11 +330,31 @@
     <details class="details card"><summary>Show the <span data-count="bgp_table">—</span> IT projects</summary><div id="bgp_table"></div></details>
   </section>
 
+  <section id="donors" class="sect">
+    <div class="sect-head">
+      <div class="eyebrow">Coverage</div>
+      <h2>Donor-funded IT procurement</h2>
+      <p class="take" id="take_donors"></p>
+      <details class="about"><summary>About this data</summary><p>Procurement notices for projects in Jordan from the World Bank (bid invitations, calls for expressions of interest and contract awards with every bidder's price) and from TED, the EU's tenders journal (EU-funded and EU-agency tenders performed in Jordan, e.g. GIZ). Most of these are bought by the implementing ministry under donor rules and never appear on JONEPS. Rated with the same Seniors IT fit rules; water and civil works and one-person consultant hires are left out. The implementing ministry is mapped to SenEye's entities from the donor's English name (seneye/donor_entities.csv). Award values in USD or EUR are converted to JOD for ranking only. The winners chart covers all account managers. UN agencies (UNGM) and EBRD do not allow automated access and are not included.</p></details>
+    </div>
+    <div class="tiles small">
+      <div class="card tile accent"><div class="k">In-scope donor notices</div><div class="v" id="dn_n">—</div><div class="n" id="dn_n_n"></div></div>
+      <div class="card tile warn"><div class="k">Open now</div><div class="v" id="dn_open">—</div><div class="n">deadline today or later</div></div>
+      <div class="card tile"><div class="k">IT contracts awarded</div><div class="v" id="dn_val">—</div><div class="n" id="dn_val_n"></div></div>
+      <div class="card tile"><div class="k">Seniors IT</div><div class="v" id="dn_sit">—</div><div class="n" id="dn_sit_n"></div></div>
+    </div>
+    <div class="card">
+      <h3 data-help="Companies ranked by the value of donor-funded IT contracts they won in Jordan since 2023 (World Bank awards). Hover or tap a bar for the number of bids and wins.">Who wins donor-funded IT contracts</h3>
+      <div class="chart" id="dn_chart"></div>
+    </div>
+    <details class="details card" open><summary>Show the <span data-count="dn_table">—</span> notices</summary><div id="dn_table"></div></details>
+  </section>
+
   <section id="notes" class="sect">
     <details class="details card notes">
       <summary>How these numbers are made</summary>
       <p>Source: JONEPS public tender lists, award decisions, bid-opening results and tender documents, harvested read-only and analysed by SenEye's scripts. Fit comes from Seniors IT's portfolio profile: <b>core</b> = a solution area Seniors IT sells or a partner brand; <b>adjacent</b> = other IT infrastructure or cyber; PCs, printers, CCTV and software development are left out. Award values come from final award decisions; 8 totals with obvious data-entry slips on JONEPS were corrected to quantity × unit price. Renewal dates whose term was not stated anywhere assume a yearly cycle. Entities that do not publish on JONEPS are not included yet.</p>
-      <p>Pipeline and IT budget 2027 look forward: annual procurement plans from JONEPS (read by plan number, including next year's plans as soon as entities create them) and the IT lines of the Draft General Budget Law 2027 from the General Budget Department.</p>
+      <p>Pipeline and IT budget 2027 look forward: annual procurement plans from JONEPS (read by plan number, including next year's plans as soon as entities create them) and the IT lines of the Draft General Budget Law 2027 from the General Budget Department. Donor-funded procurement comes from the World Bank's and the EU's (TED) public notice APIs.</p>
       <p>Seniors IT's bids are those JONEPS shows under supplier no. 200123160 in published bid-opening results. Tenders still before opening show no bidders yet, and bids made under a partner's or consortium's name, or off JONEPS, don't appear here.</p>
       <p>Sales insights (Competition, Pricing, Brand locks, Our bids, Head to head) use in-scope tenders from every year SenEye has harvested, mostly 2023–2026: bid openings for 582 of them, award lines with brands and unit prices for 403, item prices from every bidder for 568, tender documents for 588, and technical scores for only 32. The account manager filter applies wherever a figure belongs to an entity; Seniors IT's own bids, head to head and competitors are shown in full.</p>
       <p>Each tender number links to the tender's page on JONEPS, built from the same details SenEye's scripts use to open it. A few tenders have no such details yet; clicking their number copies it instead. Entities that JONEPS lists under more than one name or without an entity code are shown under one name.</p>

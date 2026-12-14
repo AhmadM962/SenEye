@@ -196,6 +196,7 @@ def main():
     insights(args, canon, tenders)
     outside(canon)
     pipeline(canon)
+    donors(canon)
 
 
 # ---------------------------------------------------------------------------
@@ -625,6 +626,57 @@ def pipeline(canon):
     write("budget_projects.csv", pr, ["year", "chapter", "entity", "budget_entity", "account_manager", "programme",
                                       "project", "it_by_name", "categories", "funding", "it_2027", "it_2026",
                                       "it_2028", "it_lines_2027", "project_total_2027"])
+
+
+
+# ---------------------------------------------------------------------------
+# Phase 4: donor-funded procurement (World Bank, TED)
+# ---------------------------------------------------------------------------
+TO_JOD = {"JOD": 1.0, "USD": 0.709, "EUR": 0.77}  # USD peg; EUR approximate - for ranking only
+
+
+def donors(canon):
+    rows = read_src("donors/notices.csv")
+    if not rows:
+        return
+    out = []
+    for r in rows:
+        if r["fit"] not in IN_SCOPE:
+            continue
+        name, code, am = canon(r["entity"], r["entity_code"], r["account_manager"]) if r["entity"] else \
+            ("", "", "Unassigned")
+        out.append(dict(r, entity=name or r["implementing_agency"] or r["buyer"], entity_code=code,
+                        account_manager=am, year=r["published"][:4]))
+    write("donors.csv", out, ["source", "notice_id", "notice_type", "published", "year", "deadline", "open", "title",
+                              "category", "method", "project", "implementing_agency", "buyer", "entity",
+                              "entity_code", "account_manager", "fit", "area", "partner_brands", "winners", "award",
+                              "url"])
+    keep = {r["notice_id"]: r for r in out}
+    wins = {}
+    for b in read_src("donors/bids.csv"):
+        n = keep.get(b["notice_id"])
+        if not n:
+            continue
+        name = re.sub(r"\s+", " ", b["bidder"]).strip()
+        key = re.sub(r"\(.*?\)|\b(CO|COMPANY|LTD|LLC|PLC)\b\.?|[^A-Z0-9\u0600-\u06FF ]", " ", name.upper())
+        key = re.sub(r"\s+", " ", key).strip()
+        if key in wins and len(name) > len(wins[key]["bidder"]):
+            wins[key]["bidder"] = name  # show the fuller spelling
+        w = wins.setdefault(key, {"bidder": name, "bids": 0, "won": 0, "won_value_jod": 0.0,
+                                            "seniors_it": "yes" if "SENIORS IT" in name.upper() else "",
+                                            "entities": set(), "account_managers": set()})
+        w["bids"] += 1
+        w["entities"].add(n["entity"])
+        w["account_managers"].add(n["account_manager"])
+        if b["result"] == "won":
+            w["won"] += 1
+            v = num(b["signed_price"] or b["evaluated_price"] or b["bid_price"])
+            w["won_value_jod"] += (v or 0) * TO_JOD.get(b["currency"], 0)
+    wr = [dict(w, won_value_jod=round(w["won_value_jod"]), entities=" | ".join(sorted(w["entities"])),
+               account_managers=" | ".join(sorted(w["account_managers"]))) for w in wins.values()]
+    wr.sort(key=lambda w: -w["won_value_jod"])
+    write("donor_winners.csv", wr, ["bidder", "bids", "won", "won_value_jod", "seniors_it", "entities",
+                                    "account_managers"])
 
 
 if __name__ == "__main__":
