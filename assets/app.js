@@ -727,6 +727,63 @@
     });
   }
 
+
+  // ---------- tenders outside JONEPS (entity websites) ----------
+  function drawOutside() {
+    if (!D.outside) return;
+    const rows = byAm(D.outside);
+    const today = new Date().toISOString().slice(0, 10);
+    const open = rows.filter((r) => r.deadline && r.deadline >= today);
+    const core = rows.filter((r) => r.fit === 'core');
+    const ents = d3.rollups(rows, (v) => ({ n: v.length, core: v.filter((r) => r.fit === 'core').length }), (r) => r.entity)
+      .map(([entity, o]) => ({ entity, ...o })).sort((a, b) => b.n - a.n);
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+    set('ox_n', fmtInt(rows.length)); set('ox_core', fmtInt(core.length)); set('ox_ent', fmtInt(ents.length)); set('ox_open', fmtInt(open.length));
+    const yrs = d3.extent(rows.map((r) => r.year).filter(Boolean));
+    set('ox_n_n', yrs[0] ? `published ${yrs[0]}–${yrs[1]}` : '');
+    say('take_outside', rows.length
+      ? [`${fmtInt(rows.length)} in-scope tenders since 2023 were published only on the entities' own websites, never on JONEPS. ${fmtInt(core.length)} are core, and ${fmtInt(open.length)} are still open. `,
+        ents[0] ? { name: ents[0].entity } : '', ents[0] ? ` published the most (${fmtInt(ents[0].n)}).` : '']
+      : ['No in-scope tenders outside JONEPS for this selection.']);
+    hbar('ox_chart', ents.slice(0, 12), {
+      aria: 'Entities by in-scope tenders published outside JONEPS', label: (r) => r.entity, value: (r) => r.n, fmt: fmtInt, labelShare: 0.5,
+      tip: (r) => [r.entity, `${fmtInt(r.n)} tenders outside JONEPS`, `${fmtInt(r.core)} core · ${fmtInt(r.n - r.core)} adjacent`],
+      empty: 'No in-scope tenders outside JONEPS for this selection.',
+    });
+    const areas = [...new Set(rows.map((r) => r.area).filter(Boolean))].sort();
+    const years = [...new Set(rows.map((r) => r.year).filter(Boolean))].sort().reverse();
+    table('ox_table', {
+      rows, pageSize: 15, placeholder: 'Search title, entity or tender number',
+      sort: { key: 'published', dir: -1 },
+      search: (r) => [r.title, r.summary, r.entity, r.entity_en, r.tender_no, r.area].join(' '),
+      filters: [
+        { id: 'fit', label: 'Fit', options: [['', 'Core and adjacent'], ['core', 'Core only'], ['adjacent', 'Adjacent only']], test: (r, v) => !v || r.fit === v },
+        { id: 'open', label: 'Status', options: [['', 'Open and closed'], ['open', 'Open now']], test: (r, v) => !v || (r.deadline && r.deadline >= today) },
+        { id: 'year', label: 'Year', options: [['', 'All years'], ...years.map((y) => [y, y])], test: (r, v) => !v || r.year === v },
+        { id: 'area', label: 'Solution area', options: [['', 'All areas'], ...areas.map((a) => [a, a])], test: (r, v) => !v || r.area === v },
+      ],
+      empty: 'No in-scope tenders outside JONEPS match.',
+      columns: [
+        { key: 'published', label: 'Published', date: true, sortVal: (r) => r.published, render: (r) => r.published ? dayMonthYear(utc(r.published)) : '' },
+        { key: 'title', label: 'Tender', cls: 'ar wrap', render: (r) => {
+          const s = el('span');
+          const t = r.url ? el('a', null, r.title) : document.createTextNode(r.title);
+          if (r.url) { t.href = r.url; t.target = '_blank'; t.rel = 'noopener'; }
+          s.appendChild(t);
+          if (r.summary && r.title.length < 40) { s.appendChild(el('br')); s.appendChild(el('span', 'muted', r.summary.slice(0, 160))); }
+          if (r.deadline && r.deadline >= today) { s.appendChild(document.createTextNode(' ')); s.appendChild(pill('open', 'ok')); }
+          return s;
+        } },
+        { key: 'entity', label: 'Entity', cls: 'ar', sortVal: (r) => r.entity },
+        { key: 'fit', label: 'Fit', sortVal: (r) => r.fit, render: (r) => pill(r.fit, r.fit === 'core' ? 'ok' : '') },
+        { key: 'area', label: 'Area', sortVal: (r) => r.area },
+        { key: 'deadline', label: 'Closes', date: true, sortVal: (r) => r.deadline, render: (r) => r.deadline ? dayMonthYear(utc(r.deadline)) : '' },
+        { key: 'documents', label: 'Document', render: (r) => { if (!r.documents) return ''; const a = el('a', null, 'Open'); a.href = r.documents; a.target = '_blank'; a.rel = 'noopener'; return a; } },
+        { key: 'source', label: 'Found in', cls: 'muted' },
+      ],
+    });
+  }
+
   // ---------- sales insights ----------
 
   function drawPricing() {
@@ -1052,11 +1109,11 @@
 
   function drawCharts() {
     drawMarket(); drawRenewals(); drawEntities(); drawCompetitors();
-    drawPricing(); drawSeniors(); drawH2H(); drawLocks(); drawCompetition();
+    drawPricing(); drawSeniors(); drawH2H(); drawLocks(); drawCompetition(); drawOutside();
   }
   function drawAll() {
     drawKpis(); drawRenewals(); drawMarket(); drawSeniors(); drawH2H(); drawPricing(); drawLocks(); drawCompetition();
-    drawInsights(); drawEntities(); drawCompetitors(); drawInstalledBase(); drawTenders();
+    drawInsights(); drawEntities(); drawCompetitors(); drawInstalledBase(); drawTenders(); drawOutside();
   }
 
   // ---------- light / dark theme switch, remembered on this device ----------
@@ -1158,8 +1215,9 @@
 
   const files = ['tenders', 'renewals', 'seniors_it', 'coverage', 'competitors', 'installed_base',
     'prices', 'price_tenders', 'head_to_head', 'brand_specs', 'buyers'];
-  Promise.all(files.map((f) => d3.csv(`data/${f}.csv`)))
-    .then((sets) => { D = Object.fromEntries(files.map((f, i) => [f, sets[i]])); drawAll(); })
+  const optional = ['outside'];  // missing file: the section shows empty instead of the page failing
+  Promise.all([...files.map((f) => d3.csv(`data/${f}.csv`)), ...optional.map((f) => d3.csv(`data/${f}.csv`).catch(() => []))])
+    .then((sets) => { D = Object.fromEntries([...files, ...optional].map((f, i) => [f, sets[i]])); drawAll(); })
     .catch((err) => {
       console.error(err);
       document.querySelectorAll('.chart, [id$="_table"]').forEach((h) => { h.replaceChildren(el('div', 'empty', 'The data could not load.')); });

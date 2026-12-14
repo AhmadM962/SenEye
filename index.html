@@ -35,6 +35,7 @@
       <a href="#competitors">Competitors</a>
       <a href="#installed">Installed base</a>
       <a href="#tenders">Tenders</a>
+      <a href="#outside">Outside JONEPS</a>
       <a href="#notes">Notes</a>
     </div>
     <label class="am">
@@ -263,6 +264,26 @@
       <details class="about"><summary>About this data</summary><p>Every core and adjacent tender, newest first. "Partner needed" flags work Seniors IT would subcontract, such as cabling, server rooms or power. A tender number opens that tender on JONEPS.</p></details>
     </div>
     <details class="details card"><summary>Browse all <span data-count="tenders_table">—</span> tenders</summary><div id="tenders_table"></div></details>
+  </section>
+
+  <section id="outside" class="sect">
+    <div class="sect-head">
+      <div class="eyebrow">Coverage</div>
+      <h2>Tenders that never reach JONEPS</h2>
+      <p class="take" id="take_outside"></p>
+      <details class="about"><summary>About this data</summary><p>In-scope notices published on the entities' own websites since 2023: the live tenders page, the site's own archive, and Wayback Machine copies of the page. Re-postings, extensions and addenda are folded into one tender. Notices that also appear on JONEPS are left out. Websites publish the notice only, so there are no bidders, prices or winners here. Entities without an account manager in accounts.csv show as Unassigned.</p></details>
+    </div>
+    <div class="tiles small">
+      <div class="card tile accent"><div class="k">In-scope tenders outside JONEPS</div><div class="v" id="ox_n">—</div><div class="n" id="ox_n_n"></div></div>
+      <div class="card tile"><div class="k">Core</div><div class="v" id="ox_core">—</div><div class="n">Seniors IT solution areas or partner brands</div></div>
+      <div class="card tile"><div class="k">Entities</div><div class="v" id="ox_ent">—</div><div class="n">publishing on their own site</div></div>
+      <div class="card tile warn"><div class="k">Open now</div><div class="v" id="ox_open">—</div><div class="n">closing date today or later</div></div>
+    </div>
+    <div class="card">
+      <h3 data-help="Entities ranked by how many in-scope tenders they published on their own website since 2023 and not on JONEPS. Hover or tap a bar for the split between core and adjacent.">Entities with the most tenders outside JONEPS</h3>
+      <div class="chart" id="ox_chart"></div>
+    </div>
+    <details class="details card" open><summary>Show the <span data-count="ox_table">—</span> tenders</summary><div id="ox_table"></div></details>
   </section>
 
   <section id="notes" class="sect">

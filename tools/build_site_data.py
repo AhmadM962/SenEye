@@ -194,6 +194,7 @@ def main():
            "last_product", "incumbent", "last_tender"])
 
     insights(args, canon, tenders)
+    outside(canon)
 
 
 # ---------------------------------------------------------------------------
@@ -485,5 +486,87 @@ def insights(args, canon, tenders):
                                "median_days_to_award", "cancelled", "cancel_rate"])
 
 
+
+# ---------------------------------------------------------------------------
+# Tenders outside JONEPS (entity websites, harvest_archive.py)
+# ---------------------------------------------------------------------------
+REPOST_RX = re.compile(r"^(?:اعلان|إعلان|دعوة|دعوه|اعادة طرح|إعادة طرح|اعاده طرح|تمديد|ملحق رقم \S+|ملحق|تأجيل|تاجيل|"
+                       r"الاحالة المبدئية|الاحاله المبدئيه|احالة|نتائج|تعديل)\s*(?:موعد\s*)?(?:لل|ل)?", re.I)
+
+
+def _norm_ar(s):
+    s = (s or "").lower()
+    s = re.sub("[\u064b-\u0652\u0640]", "", s)
+    for a, b in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ى", "ي"), ("ة", "ه")):
+        s = s.replace(a, b)
+    return " ".join(re.sub(r"[^\w\s]", " ", s).split())
+
+
+def outside(canon):
+    rows = read_data("notices.csv")
+    if not rows:
+        return
+    sys.path.insert(0, str(SRC))
+    try:
+        from fit import Fit
+        fit = Fit()
+    except Exception as e:  # keep the harvest's own rating if fit.py cannot load
+        print(f"  (fit.py not loaded: {e})")
+        fit = None
+    groups = {}
+    for r in rows:
+        if r.get("on_joneps"):
+            continue
+        tier, area = r.get("fit", ""), (r.get("areas") or "").split(" | ")[0]
+        if fit is not None:
+            fr = fit.classify(r["title"], extra=r.get("summary", ""))
+            tier, area = fr.tier, (fr.areas[0] if fr.areas else "")
+            if tier == "adjacent" and fr.score <= 35:
+                continue  # an IT word inside a non-IT tender (water networks, pumps, vehicles ...)
+        if tier not in IN_SCOPE:
+            continue
+        pub = day(r.get("published"))
+        dl = day(r.get("deadline"))
+        if pub and pub.year < 2023:
+            continue
+        # one row per tender: re-postings, extensions and addenda fold into the first notice
+        no = re.sub(r"\s+", "", r.get("tender_no", ""))
+        key = (r["domain"], no) if len(no) >= 4 else (r["domain"], _norm_ar(REPOST_RX.sub("", r["title"].strip()))[:60])
+        g = groups.get(key)
+        item = {"published": pub.isoformat() if pub else "", "deadline": dl.isoformat() if dl else "",
+                "title": r["title"], "entity": r.get("entity_ar") or r["entity"], "entity_en": r["entity"],
+                "category": r.get("category", ""), "fit": tier, "area": area or "Other infrastructure / cyber",
+                "url": r.get("url", ""), "documents": (r.get("documents") or "").split(" | ")[0],
+                "source": "website archive" if "archive" in r.get("source", "") else
+                          ("Wayback Machine" if r.get("source", "").startswith("wayback") else "website"),
+                "tender_no": r.get("tender_no", ""), "updates": 1,
+                "summary": "" if re.search(r"expired|sorry|404|not found", r.get("summary") or "", re.I)
+                           else " ".join((r.get("summary") or "").split())[:220]}
+        if g is None:
+            groups[key] = item
+            continue
+        g["updates"] += 1
+        if item["published"] and (not g["published"] or item["published"] < g["published"]):
+            for k in ("published", "title", "url"):
+                g[k] = item[k]
+        if item["deadline"] > g["deadline"]:
+            g["deadline"] = item["deadline"]
+        if not g["documents"] and item["documents"]:
+            g["documents"] = item["documents"]
+        if tier == "core":
+            g["fit"], g["area"] = "core", item["area"]
+    out = []
+    for g in groups.values():
+        name, _, am = canon(g["entity"])
+        g["account_manager"] = am
+        g["year"] = g["published"][:4]
+        out.append(g)
+    out.sort(key=lambda r: r["published"], reverse=True)
+    write("outside.csv", out, ["published", "year", "deadline", "title", "entity", "entity_en", "category",
+                               "account_manager", "fit", "area", "updates", "source", "tender_no", "url", "documents",
+                               "summary"])
+
+
 if __name__ == "__main__":
     main()
+

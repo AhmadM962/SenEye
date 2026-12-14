@@ -14,6 +14,7 @@ SenEye is a market intelligence dashboard for Jordan's public-sector IT tenders,
 - The market: tenders published per month (core and adjacent), and awarded value and tender counts by solution area
 - Top entities by awarded value, and which entities have core tenders but no Seniors IT bid
 - Competitors by value won, entities' installed base, and every in-scope tender
+- Outside JONEPS: in-scope tenders since 2023 that entities published only on their own websites (live pages, site archives and Wayback Machine copies), from `outside.csv`
 
 Each section opens with a one-sentence takeaway and its charts; the method notes sit behind "About this data" and the tables behind a "Show …" button, so the page reads as summary first, detail on demand. Every chart title has a (?) that explains how to read the chart, on hover or tap.
 
@@ -43,7 +44,7 @@ The CSV files in `data/` come from SenEye's intel tables (`seneye/intel/`, built
 python tools/build_site_data.py C:\tender-monitor\seneye
 ```
 
-Then commit the changed files in `data/` and push to `main`; GitHub Pages republishes automatically. The script keeps 2025–26 core and adjacent tenders, gives each entity one name and account manager, adds a JONEPS link to each tender from `list_args.json`, and builds the insight tables: `prices.csv`, `price_tenders.csv`, `head_to_head.csv`, `brand_specs.csv` and `buyers.csv`, plus the "why" columns in `seniors_it.csv`. Partner brands are read from `profile.yaml`.
+Then commit the changed files in `data/` and push to `main`; GitHub Pages republishes automatically. The script keeps 2025–26 core and adjacent tenders, gives each entity one name and account manager, adds a JONEPS link to each tender from `list_args.json`, and builds the insight tables: `prices.csv`, `price_tenders.csv`, `head_to_head.csv`, `brand_specs.csv`, `buyers.csv` and `outside.csv` (from `seneye/data/notices.csv`, made by `harvest_archive.py`), plus the "why" columns in `seniors_it.csv`. Partner brands are read from `profile.yaml`.
 
 ## Notes
 
