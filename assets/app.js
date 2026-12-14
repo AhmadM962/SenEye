@@ -1345,7 +1345,7 @@
   }
   function drawAll() {
     drawKpis(); drawRenewals(); drawMarket(); drawSeniors(); drawH2H(); drawPricing(); drawLocks(); drawCompetition();
-    drawInsights(); drawEntities(); drawCompetitors(); drawInstalledBase(); drawTenders(); drawOutside(); drawPipeline(); drawBudget(); drawDonors();
+    drawInsights(); drawEntities(); drawCompetitors(); drawInstalledBase(); drawTenders(); drawOutside(); drawPipeline(); drawBudget(); drawDonors(); drawBadges();
   }
 
   // ---------- light / dark theme switch, remembered on this device ----------
@@ -1412,8 +1412,18 @@
     for (const a of links) {
       const on = a.getAttribute('href') === '#' + id;
       a.classList.toggle('active', on);
-      if (on) { a.setAttribute('aria-current', 'true'); if (a.scrollIntoView && a.parentElement.scrollWidth > a.parentElement.clientWidth) a.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
-      else a.removeAttribute('aria-current');
+      if (on) {
+        a.setAttribute('aria-current', 'true');
+        const side = document.getElementById('sidenav');
+        if (side && side.scrollHeight > side.clientHeight) {
+          const r = a.getBoundingClientRect(), sr = side.getBoundingClientRect();
+          if (r.top < sr.top + 8) side.scrollTop += r.top - sr.top - 8;  // scroll the sidebar only, never the page
+          else if (r.bottom > sr.bottom - 8) side.scrollTop += r.bottom - sr.bottom + 8;
+        }
+        const cg = document.querySelector('#crumb .crumb-g'), cs = document.querySelector('#crumb .crumb-s');
+        if (cg) cg.textContent = a.dataset.group || '';
+        if (cs) cs.textContent = a.querySelector('span') ? a.querySelector('span').textContent : a.textContent;
+      } else a.removeAttribute('aria-current');
     }
   }
   if ('IntersectionObserver' in window) {
@@ -1426,6 +1436,51 @@
     document.querySelectorAll('main .sect').forEach((s) => io.observe(s));
   }
   setActive('overview');
+
+  // ---------- sidebar as a drawer on small screens ----------
+  const menuBtn = document.getElementById('menu-btn'), scrim = document.getElementById('scrim');
+  function setNav(open) {
+    document.body.classList.toggle('nav-open', open);
+    if (menuBtn) { menuBtn.setAttribute('aria-expanded', String(open)); menuBtn.setAttribute('aria-label', open ? 'Close sections menu' : 'Open sections menu'); }
+    if (scrim) scrim.hidden = !open;
+  }
+  if (menuBtn) menuBtn.addEventListener('click', () => setNav(!document.body.classList.contains('nav-open')));
+  if (scrim) scrim.addEventListener('click', () => setNav(false));
+  links.forEach((a) => a.addEventListener('click', () => setNav(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('nav-open')) { setNav(false); menuBtn && menuBtn.focus(); } });
+
+  // ---------- previous / next section at the end of each section ----------
+  links.forEach((a, i) => {
+    const sec = document.getElementById(a.getAttribute('href').slice(1));
+    if (!sec) return;
+    const pager = el('nav', 'sect-pager'); pager.setAttribute('aria-label', 'Previous and next section');
+    const mk = (b, cls, word) => {
+      const x = el('a', cls); x.href = b.getAttribute('href');
+      x.appendChild(el('small', null, word)); x.appendChild(el('span', null, (cls === 'prev' ? '\u2190 ' : '') + b.querySelector('span').textContent + (cls === 'next' ? ' \u2192' : '')));
+      return x;
+    };
+    if (links[i - 1]) pager.appendChild(mk(links[i - 1], 'prev', 'Previous'));
+    if (links[i + 1]) pager.appendChild(mk(links[i + 1], 'next', 'Next'));
+    if (pager.children.length) sec.appendChild(pager);
+  });
+
+  // ---------- live counts in the sidebar (follow the account manager filter) ----------
+  function drawBadges() {
+    if (!D) return;
+    const today = new Date().toISOString().slice(0, 10);
+    const counts = {
+      renewals: [byAm(D.renewals || []).filter(inRenewalWindow).length, 'renewals due in the next 12 months'],
+      outside: [byAm(D.outside || []).filter((r) => r.deadline && r.deadline >= today).length, 'open now', true],
+      donors: [byAm(D.donors || []).filter((r) => r.open === 'yes').length, 'open now', true],
+      pipeline: [byAm(D.pipeline || []).filter((r) => r.fiscal_year >= today.slice(0, 4) && r.status !== 'tendered' && r.status !== 'possibly tendered').length, 'planned items not tendered yet'],
+    };
+    document.querySelectorAll('.navbadge').forEach((b) => {
+      const c = counts[b.dataset.badge];
+      if (!c || !c[0]) { b.hidden = true; return; }
+      b.hidden = false; b.textContent = fmtInt(c[0]); b.title = `${fmtInt(c[0])} ${c[1]}`;
+      b.classList.toggle('hot', !!c[2]);
+    });
+  }
 
   // ---------- account manager filter, kept in the address ----------
   const params = new URLSearchParams(location.search);

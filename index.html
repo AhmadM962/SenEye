@@ -19,28 +19,13 @@
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<nav class="topnav" aria-label="Sections">
+<header class="topnav">
   <div class="topnav-in">
+    <button type="button" class="menu-btn" id="menu-btn" aria-label="Open sections menu" aria-controls="sidenav" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
     <a class="brand" href="#overview"><img src="assets/logo-mark.png" alt="" width="34" height="32"><span>Sen<em>Eye</em></span></a>
-    <div class="navlinks" id="navlinks">
-      <a href="#overview">Overview</a>
-      <a href="#renewals">Renewals</a>
-      <a href="#competition">Competition</a>
-      <a href="#pricing">Pricing</a>
-      <a href="#locks">Brand locks</a>
-      <a href="#seniors">Our bids</a>
-      <a href="#h2h">Head to head</a>
-      <a href="#market">Market</a>
-      <a href="#entities">Entities</a>
-      <a href="#competitors">Competitors</a>
-      <a href="#installed">Installed base</a>
-      <a href="#tenders">Tenders</a>
-      <a href="#outside">Outside JONEPS</a>
-      <a href="#pipeline">Pipeline</a>
-      <a href="#budget">IT budget 2027</a>
-      <a href="#donors">Donor-funded</a>
-      <a href="#notes">Notes</a>
-    </div>
+    <div class="crumb" id="crumb" aria-live="polite"><span class="crumb-g"></span><span class="crumb-s"></span></div>
     <label class="am">
       <span>Account manager</span>
       <select id="am-select" aria-label="Account manager">
@@ -58,7 +43,45 @@
       <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>
     </button>
   </div>
-</nav>
+</header>
+<aside class="sidenav" id="sidenav" aria-label="Sections">
+  <nav class="navlinks" id="navlinks">
+    <div class="navgroup">
+      <a href="#overview" data-group=""><span>Overview</span><b class="navbadge" data-badge="overview" hidden></b></a>
+    </div>
+    <div class="navgroup">
+      <div class="navgroup-h">Sales insights</div>
+      <a href="#renewals" data-group="Sales insights"><span>Renewals</span><b class="navbadge" data-badge="renewals" hidden></b></a>
+      <a href="#competition" data-group="Sales insights"><span>Competition</span><b class="navbadge" data-badge="competition" hidden></b></a>
+      <a href="#pricing" data-group="Sales insights"><span>Pricing</span><b class="navbadge" data-badge="pricing" hidden></b></a>
+      <a href="#locks" data-group="Sales insights"><span>Brand locks</span><b class="navbadge" data-badge="locks" hidden></b></a>
+      <a href="#seniors" data-group="Sales insights"><span>Our bids</span><b class="navbadge" data-badge="seniors" hidden></b></a>
+      <a href="#h2h" data-group="Sales insights"><span>Head to head</span><b class="navbadge" data-badge="h2h" hidden></b></a>
+    </div>
+    <div class="navgroup">
+      <div class="navgroup-h">Market</div>
+      <a href="#market" data-group="Market"><span>Market</span><b class="navbadge" data-badge="market" hidden></b></a>
+      <a href="#entities" data-group="Market"><span>Entities</span><b class="navbadge" data-badge="entities" hidden></b></a>
+      <a href="#competitors" data-group="Market"><span>Competitors</span><b class="navbadge" data-badge="competitors" hidden></b></a>
+      <a href="#installed" data-group="Market"><span>Installed base</span><b class="navbadge" data-badge="installed" hidden></b></a>
+    </div>
+    <div class="navgroup">
+      <div class="navgroup-h">Tenders</div>
+      <a href="#tenders" data-group="Tenders"><span>Tenders</span><b class="navbadge" data-badge="tenders" hidden></b></a>
+      <a href="#outside" data-group="Tenders"><span>Outside JONEPS</span><b class="navbadge" data-badge="outside" hidden></b></a>
+      <a href="#donors" data-group="Tenders"><span>Donor-funded</span><b class="navbadge" data-badge="donors" hidden></b></a>
+    </div>
+    <div class="navgroup">
+      <div class="navgroup-h">Forward look</div>
+      <a href="#pipeline" data-group="Forward look"><span>Pipeline</span><b class="navbadge" data-badge="pipeline" hidden></b></a>
+      <a href="#budget" data-group="Forward look"><span>IT budget 2027</span><b class="navbadge" data-badge="budget" hidden></b></a>
+    </div>
+    <div class="navgroup">
+      <a href="#notes" data-group=""><span>Notes</span><b class="navbadge" data-badge="notes" hidden></b></a>
+    </div>
+  </nav>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
 
 <main class="se">
   <section id="overview" class="sect">
@@ -289,6 +312,26 @@
     <details class="details card" open><summary>Show the <span data-count="ox_table">—</span> tenders</summary><div id="ox_table"></div></details>
   </section>
 
+  <section id="donors" class="sect">
+    <div class="sect-head">
+      <div class="eyebrow">Coverage</div>
+      <h2>Donor-funded IT procurement</h2>
+      <p class="take" id="take_donors"></p>
+      <details class="about"><summary>About this data</summary><p>Procurement notices for projects in Jordan from the World Bank (bid invitations, calls for expressions of interest and contract awards with every bidder's price) and from TED, the EU's tenders journal (EU-funded and EU-agency tenders performed in Jordan, e.g. GIZ). Most of these are bought by the implementing ministry under donor rules and never appear on JONEPS. Rated with the same Seniors IT fit rules; water and civil works and one-person consultant hires are left out. The implementing ministry is mapped to SenEye's entities from the donor's English name (seneye/donor_entities.csv). Award values in USD or EUR are converted to JOD for ranking only. The winners chart covers all account managers. UN agencies (UNGM) and EBRD do not allow automated access and are not included.</p></details>
+    </div>
+    <div class="tiles small">
+      <div class="card tile accent"><div class="k">In-scope donor notices</div><div class="v" id="dn_n">—</div><div class="n" id="dn_n_n"></div></div>
+      <div class="card tile warn"><div class="k">Open now</div><div class="v" id="dn_open">—</div><div class="n">deadline today or later</div></div>
+      <div class="card tile"><div class="k">IT contracts awarded</div><div class="v" id="dn_val">—</div><div class="n" id="dn_val_n"></div></div>
+      <div class="card tile"><div class="k">Seniors IT</div><div class="v" id="dn_sit">—</div><div class="n" id="dn_sit_n"></div></div>
+    </div>
+    <div class="card">
+      <h3 data-help="Companies ranked by the value of donor-funded IT contracts they won in Jordan since 2023 (World Bank awards). Hover or tap a bar for the number of bids and wins.">Who wins donor-funded IT contracts</h3>
+      <div class="chart" id="dn_chart"></div>
+    </div>
+    <details class="details card" open><summary>Show the <span data-count="dn_table">—</span> notices</summary><div id="dn_table"></div></details>
+  </section>
+
   <section id="pipeline" class="sect">
     <div class="sect-head">
       <div class="eyebrow">Forward look</div>
@@ -329,27 +372,6 @@
     <details class="details card" open><summary>Show the <span data-count="bg_table">—</span> entities</summary><div id="bg_table"></div></details>
     <details class="details card"><summary>Show the <span data-count="bgp_table">—</span> IT projects</summary><div id="bgp_table"></div></details>
   </section>
-
-  <section id="donors" class="sect">
-    <div class="sect-head">
-      <div class="eyebrow">Coverage</div>
-      <h2>Donor-funded IT procurement</h2>
-      <p class="take" id="take_donors"></p>
-      <details class="about"><summary>About this data</summary><p>Procurement notices for projects in Jordan from the World Bank (bid invitations, calls for expressions of interest and contract awards with every bidder's price) and from TED, the EU's tenders journal (EU-funded and EU-agency tenders performed in Jordan, e.g. GIZ). Most of these are bought by the implementing ministry under donor rules and never appear on JONEPS. Rated with the same Seniors IT fit rules; water and civil works and one-person consultant hires are left out. The implementing ministry is mapped to SenEye's entities from the donor's English name (seneye/donor_entities.csv). Award values in USD or EUR are converted to JOD for ranking only. The winners chart covers all account managers. UN agencies (UNGM) and EBRD do not allow automated access and are not included.</p></details>
-    </div>
-    <div class="tiles small">
-      <div class="card tile accent"><div class="k">In-scope donor notices</div><div class="v" id="dn_n">—</div><div class="n" id="dn_n_n"></div></div>
-      <div class="card tile warn"><div class="k">Open now</div><div class="v" id="dn_open">—</div><div class="n">deadline today or later</div></div>
-      <div class="card tile"><div class="k">IT contracts awarded</div><div class="v" id="dn_val">—</div><div class="n" id="dn_val_n"></div></div>
-      <div class="card tile"><div class="k">Seniors IT</div><div class="v" id="dn_sit">—</div><div class="n" id="dn_sit_n"></div></div>
-    </div>
-    <div class="card">
-      <h3 data-help="Companies ranked by the value of donor-funded IT contracts they won in Jordan since 2023 (World Bank awards). Hover or tap a bar for the number of bids and wins.">Who wins donor-funded IT contracts</h3>
-      <div class="chart" id="dn_chart"></div>
-    </div>
-    <details class="details card" open><summary>Show the <span data-count="dn_table">—</span> notices</summary><div id="dn_table"></div></details>
-  </section>
-
   <section id="notes" class="sect">
     <details class="details card notes">
       <summary>How these numbers are made</summary>
