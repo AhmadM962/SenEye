@@ -306,3 +306,11 @@ footer { font-size: 12.5px; color: var(--muted); text-align: center; padding-top
 }
 @media (max-width: 520px) { .brand span { display: none; } .crumb { font-size: 13px; } .am select { max-width: 112px; } }
 @media (min-width: 1101px) { .scrim { display: none !important; } }
+
+/* existing Seniors IT clients: badge + top-bar switch */
+.pill.client { background: #1f7a43; color: #fff; border-color: #1f7a43; font-size: 10.5px; padding: 1px 7px; vertical-align: 1px; }
+.clients-only { display: inline-flex; align-items: center; gap: 7px; color: var(--nav-muted); font-size: 13px; white-space: nowrap; cursor: pointer; margin-left: auto; }
+.clients-only input { accent-color: #1f7a43; width: 16px; height: 16px; margin: 0; }
+.clients-only + .am { margin-left: 14px; }
+@media (max-width: 860px) { .clients-only span { display: none; } .clients-only::after { content: "Clients"; } }
+@media (max-width: 520px) { .clients-only::after { content: ""; } }

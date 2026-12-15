@@ -23,7 +23,12 @@
 
   const sel = document.getElementById('am-select');
   const getAm = () => sel.value || '';
-  const byAm = (rows) => { const a = getAm(); return a ? rows.filter((r) => r.account_manager === a) : rows; };
+  const clientsOnly = document.getElementById('client-only');
+  // account manager filter + "current Seniors IT clients only" switch; rows without a client column pass the switch
+  const byAm = (rows) => {
+    const a = getAm(), c = clientsOnly && clientsOnly.checked;
+    return rows.filter((r) => (!a || r.account_manager === a) && (!c || !('client' in r) || r.client === 'yes'));
+  };
   const now = Date.now();
   const inRenewalWindow = (r) => { const d = utc(r.expected_tender).getTime(); return d >= now - 60 * DAY && d <= now + 365 * DAY; };
 
@@ -130,6 +135,7 @@
           td.dir = 'auto';
           const v = c.render ? c.render(r) : r[c.key];
           if (v instanceof Node) td.appendChild(v); else td.textContent = v ?? '';
+          if (c.key === 'entity' && r.client === 'yes') { td.appendChild(document.createTextNode(' ')); const b = pill('client', 'client'); b.title = 'Existing Seniors IT client (seniorsit.me)'; td.appendChild(b); }
           tr.appendChild(td);
         }
         tbody.appendChild(tr);
@@ -1426,15 +1432,18 @@
       } else a.removeAttribute('aria-current');
     }
   }
-  if ('IntersectionObserver' in window) {
-    const vis = new Map();
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) vis.set(e.target.id, e.isIntersecting);
-      const first = links.map((a) => a.getAttribute('href').slice(1)).find((id) => vis.get(id));
-      if (first) setActive(first);
-    }, { rootMargin: '-90px 0px -60% 0px' });
-    document.querySelectorAll('main .sect').forEach((s) => io.observe(s));
+  // the active section = the last one whose heading has passed under the top bar
+  const sects = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  let spyQueued = false;
+  function spy() {
+    spyQueued = false;
+    const navH = (document.querySelector('.topnav') || {}).offsetHeight || 64;
+    let cur = sects[0];
+    for (const sec of sects) { if (sec.getBoundingClientRect().top <= navH + 120) cur = sec; else break; }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = sects[sects.length - 1];
+    if (cur) setActive(cur.id);
   }
+  window.addEventListener('scroll', () => { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spy); } }, { passive: true });
   setActive('overview');
 
   // ---------- sidebar as a drawer on small screens ----------
@@ -1485,6 +1494,16 @@
   // ---------- account manager filter, kept in the address ----------
   const params = new URLSearchParams(location.search);
   if (params.get('am')) sel.value = params.get('am');
+  if (clientsOnly) {
+    if (params.get('clients') === '1') clientsOnly.checked = true;
+    clientsOnly.addEventListener('change', () => {
+      const p = new URLSearchParams(location.search);
+      if (clientsOnly.checked) p.set('clients', '1'); else p.delete('clients');
+      const q = p.toString();
+      history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+      if (D) drawAll();
+    });
+  }
   sel.addEventListener('change', () => {
     const p = new URLSearchParams(location.search);
     if (sel.value) p.set('am', sel.value); else p.delete('am');

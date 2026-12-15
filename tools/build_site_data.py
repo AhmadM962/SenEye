@@ -48,7 +48,38 @@ def read_data(name):
         return list(csv.DictReader(f))
 
 
+_CLIENTS = None
+
+
+def _cnorm(t):
+    t = re.sub(r"[\u064b-\u0652\u0640]", "", str(t or ""))
+    for a, b in (("أ", "ا"), ("إ", "ا"), ("آ", "ا"), ("ى", "ي"), ("ة", "ه")):
+        t = t.replace(a, b)
+    return re.sub(r"\s+", " ", t).strip().lower()
+
+
+def clients():
+    """Existing Seniors IT clients (seneye/seniorsit_clients.csv, from seniorsit.me/clients)."""
+    global _CLIENTS
+    if _CLIENTS is None:
+        path = SRC / "seniorsit_clients.csv"
+        rows = list(csv.DictReader(open(path, encoding="utf-8-sig"))) if path.exists() else []
+        _CLIENTS = ({r["entity_code"].strip() for r in rows if r["entity_code"].strip()},
+                    {_cnorm(r["entity_name_ar"]) for r in rows if r.get("entity_name_ar")})
+    return _CLIENTS
+
+
+def is_client(r):
+    codes, names = clients()
+    if (r.get("entity_code") or "").strip() in codes:
+        return True
+    return any(_cnorm(r.get(k)) in names for k in ("entity", "budget_entity", "entity_name_joneps") if r.get(k))
+
+
 def write(name, rows, cols):
+    if "entity" in cols or "entity_code" in cols:  # flag existing Seniors IT clients everywhere
+        cols = list(cols) + ([] if "client" in cols else ["client"])
+        rows = [dict(r, client="yes" if is_client(r) else "") for r in rows]
     OUT.mkdir(exist_ok=True)
     with open(OUT / name, "w", encoding="utf-8", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore", lineterminator="\n")
