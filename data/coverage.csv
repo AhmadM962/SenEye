@@ -1,13 +1,14 @@
 entity,account_manager,category,named_account,it_tenders,core_tenders,awarded_value,seniors_it_bids,seniors_it_wins,main_winner
-وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital","Cyber, digital & security",,39,10,7696454.97,2,0,زين تك سوليوشنس - الاردن
+وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital","Cyber, digital & security",,39,11,7696454.97,2,0,زين تك سوليوشنس - الاردن
 وزارة التربية والتعليم,AM 4 - Health & Education,Education & universities,Ministry of Education - Queen Rania Center,21,10,4994776.84,0,0,زين تك سوليوشنس - الاردن
 المركز الوطني للأمن السيبراني,"AM 6 - Justice, Cyber & Digital","Cyber, digital & security",,34,13,2739036.72,2,0,أمن التقنية للاستشارات والتدريب
-وزارة المالية / الجمارك الاردنية,AM 2 - Finance & Revenue,"Finance, revenue & customs",Ministry of Finance,28,11,900575.05,0,0,الافاق لتكنولوجيا ربط الشبكات
+هيئة تنظيم الطيران المدني,AM 3 - Regulators & Agencies,Regulators & commissions,Civil Aviation Regulatory Commission,5,3,1640364.6,0,0,الشركة الاهليه للكمبيوتر/مكتب الهندسه والكمبيوتر
+وزارة المالية / الجمارك الاردنية,AM 2 - Finance & Revenue,"Finance, revenue & customs",Ministry of Finance,28,14,900575.05,0,0,الافاق لتكنولوجيا ربط الشبكات
 شركة شبكة الجامعات الاردنية,AM 4 - Health & Education,Education & universities,Jordanian Universities Network,1,0,796321.44,0,0,شركه جلوبال ون اتصالات سابقا/الاردنيه لخدمات نقل البيانات
-وزارة الخارجية وشؤون المغتربين,AM 1 - Ministries,Ministries,Ministry of Foreign Affairs,31,13,676508.03,0,0,الاردنيه لاداره الانظمه والاعمال والوكالات
-الجامعة الألمانية الأردنية,AM 4 - Health & Education,Education & universities,,17,8,603287.9,0,0,شركة التشابك للاعمال التكنولوجيه
+وزارة الخارجية وشؤون المغتربين,AM 1 - Ministries,Ministries,Ministry of Foreign Affairs,31,19,676508.03,0,0,الاردنيه لاداره الانظمه والاعمال والوكالات
+الجامعة الألمانية الأردنية,AM 4 - Health & Education,Education & universities,,18,9,607359.5,0,0,شركة التشابك للاعمال التكنولوجيه
 وزارة العدل,"AM 6 - Justice, Cyber & Digital",Justice & judiciary,,32,18,594674.58,0,0,شركة اسناد لتكنولوجيا المعلومات ذ0م0م-برو تكنولوجي
-وزارة الصحة,AM 4 - Health & Education,Health,,34,10,514896.27,0,0,ش البحرينيه الاردنية للتقنيه والاتصالات/ش المجموعه الاولى سا
+وزارة الصحة,AM 4 - Health & Education,Health,,33,10,514896.27,0,0,ش البحرينيه الاردنية للتقنيه والاتصالات/ش المجموعه الاولى سا
 وزارة المالية / دائرة ضريبة الدخل والمبيعات,AM 2 - Finance & Revenue,"Finance, revenue & customs",Ministry of Finance,6,4,355267.4,1,0,مايا الاولى للبرمجيات
 صندوق المعونة الوطنية,AM 3 - Regulators & Agencies,Departments & agencies,,2,0,354960,0,0,شركه جلوبال ون اتصالات سابقا/الاردنيه لخدمات نقل البيانات
 دائرة الأراضي والمساحة,AM 2 - Finance & Revenue,"Finance, revenue & customs",Department of Lands and Survey,26,13,321550.68,0,0,شركة عوني احمد ناصر علاونه وشركاه
@@ -16,29 +17,28 @@ entity,account_manager,category,named_account,it_tenders,core_tenders,awarded_va
 المركز الوطني لمكافحة الأوبئة والأمراض السارية,AM 4 - Health & Education,Health,,4,2,127382.23,0,0,الافاق لتكنولوجيا ربط الشبكات
 وزارة الداخلية,"AM 6 - Justice, Cyber & Digital","Cyber, digital & security",,5,3,95275.2,0,0,العامه للحاسبات والالكترونيات
 وزارة العمل,AM 1 - Ministries,Ministries,Ministry of Labor,7,2,87314.93,0,0,فانكوفر لتكنولوجيا المعلومات
-سلطة وادي الأردن,AM 5 - Municipalities & State Companies,State companies & authorities,,4,0,84604.31,0,0,هامبورغ لتجارة الاجهزه الالكترونيه والكهربائيه
 دائرة المشتريات الحكومية,AM 2 - Finance & Revenue,"Finance, revenue & customs",Government Procurement Department,11,3,81233.47,0,0,المدن الذكية لتصميم وتطوير برامج وأنظمة الحاسوب
 وزارة الصناعة والتجارة والتموين,AM 1 - Ministries,Ministries,Ministry of Industry and Trade,2,2,79239.6,0,0,ش البحرينيه الاردنية للتقنيه والاتصالات/ش المجموعه الاولى سا
 وزارة الداخلية / دائرة الأحوال المدنية والجوازات,"AM 6 - Justice, Cyber & Digital","Cyber, digital & security",,1,0,74207.52,0,0,شركه جلوبال ون اتصالات سابقا/الاردنيه لخدمات نقل البيانات
-هيئة الطاقة الذرية الاردنية,AM 3 - Regulators & Agencies,Regulators & commissions,Jordan Atomic Energy Commission,7,4,71473.4,0,0,الشرق العربي للتكنولوجیا
+سلطة وادي الأردن,AM 5 - Municipalities & State Companies,State companies & authorities,,2,0,71714.31,0,0,هامبورغ لتجارة الاجهزه الالكترونيه والكهربائيه
+هيئة الطاقة الذرية الاردنية,AM 3 - Regulators & Agencies,Regulators & commissions,Jordan Atomic Energy Commission,7,3,71473.4,0,0,الشرق العربي للتكنولوجیا
 هيئة تنظيم قطاع الطاقة والمعادن,AM 3 - Regulators & Agencies,Regulators & commissions,,4,2,53954.45,0,0,شركة التمركز المعلوماتي للتكنولوجيا
 وزارة المالية,AM 2 - Finance & Revenue,"Finance, revenue & customs",Ministry of Finance,11,8,53405.56,0,0,الخدمات العاليه للحلول الصناعيه
 هيئة تنظيم النقل البري,AM 3 - Regulators & Agencies,Regulators & commissions,,7,2,50051.4,0,0,المجددون لتكنولوجيا المعلومات
 دائرة الآثار العامة,AM 3 - Regulators & Agencies,Departments & agencies,,1,0,45861.01,0,0,امين القيسي و اخوانه
 وزارة الزراعة,AM 1 - Ministries,Ministries,,2,0,31441.2,0,0,الخطوط الاذكى للطاقة المتجددة
-دائرة المكتبة الوطنية,AM 3 - Regulators & Agencies,Departments & agencies,,8,1,23515.01,0,0,مصنع الايوبى للمفروشات المعدنيه
-دائرة الشؤون الفلسطينية,AM 3 - Regulators & Agencies,Departments & agencies,,3,0,15146.13,0,0,سحر التقنية للكمبيوتر
+دائرة المكتبة الوطنية,AM 3 - Regulators & Agencies,Departments & agencies,,5,1,23515.01,0,0,مصنع الايوبى للمفروشات المعدنيه
+دائرة الشؤون الفلسطينية,AM 3 - Regulators & Agencies,Departments & agencies,,2,0,15146.13,0,0,سحر التقنية للكمبيوتر
 وزارة السياحة والآثار,AM 1 - Ministries,Ministries,Ministry of Tourism,2,0,8316.03,0,0,شركة الاسواق الحقيقيه للتصوير ثلاثي الابعاد
 دائرة الموازنة العامة,AM 2 - Finance & Revenue,"Finance, revenue & customs",Ministry of Finance,1,0,7998.2,0,0,الاحترافيه للصوتيات والمرئيات والوسائط المتعدده
 وكالة الأنباء الأردنية,AM 3 - Regulators & Agencies,Departments & agencies,Petra News Agency,1,1,6983.2,0,0,الحلول المرتبة لتجارة انظمة كاميرات المراقبة
 بلدية معدي,AM 5 - Municipalities & State Companies,Municipalities & local,,2,1,6260,0,0,برج الفيصلية التجارية
 مستشفى الأمير حمزة,AM 3 - Regulators & Agencies,Departments & agencies,,4,1,5418.8,0,0,الانظمه الذكيه للكمبيوتر
 وزارة التعليم العالي و البحث العلمي,AM 4 - Health & Education,Education & universities,,5,4,3555.43,0,0,شركة القزحية للتكنولوجيا
-هيئة تنظيم الطيران المدني,AM 3 - Regulators & Agencies,,,4,2,0,0,0,
 بلدية معاذ بن جبل,AM 5 - Municipalities & State Companies,,,4,4,0,0,0,
-وزارة الأشغال العامة والاسكان/مشتريات لوازم,Unassigned,,,1,0,0,0,0,
+وزارة الأشغال العامة والاسكان/مشتريات لوازم,Unassigned,,,2,1,0,0,0,
 وزارة النقل,AM 1 - Ministries,,,15,8,0,1,0,
-وزارة الأشغال العامة والاسكان/قسم لجنة الشراء الرئيسية,AM 1 - Ministries,,,3,3,0,0,0,
+وزارة الأشغال العامة والاسكان,AM 1 - Ministries,,,3,3,0,0,0,
 وزارة الصناعة والتجارة والتموين / دائرة مراقبة الشركات,AM 2 - Finance & Revenue,"Finance, revenue & customs",Ministry of Industry and Trade,2,0,0,0,0,
 وزارة الشؤون السياسية والبرلمانية,AM 1 - Ministries,Ministries,,1,0,0,0,0,
 بلدية عجلون الكبرى,AM 5 - Municipalities & State Companies,Municipalities & local,,5,0,0,0,0,
@@ -48,13 +48,12 @@ entity,account_manager,category,named_account,it_tenders,core_tenders,awarded_va
 هيئة الاعلام,AM 3 - Regulators & Agencies,Regulators & commissions,,1,0,0,0,0,
 هيئة الخدمة والادارة العامة,AM 3 - Regulators & Agencies,Regulators & commissions,Public Service and Administration Authority,1,1,0,0,0,
 رئاسة الوزراء / ديوان التشريع والرأي,"AM 6 - Justice, Cyber & Digital",Justice & judiciary,,1,0,0,0,0,
-دائرة العطاءات الحكومية,AM 2 - Finance & Revenue,"Finance, revenue & customs",,3,1,0,0,0,
+دائرة العطاءات الحكومية,AM 2 - Finance & Revenue,"Finance, revenue & customs",,2,1,0,0,0,
 هيئة الاوراق المالية,AM 2 - Finance & Revenue,"Finance, revenue & customs",Jordan Securities Commission,1,1,0,0,0,
 الجامعة الاردنية,AM 4 - Health & Education,Education & universities,,1,0,0,0,0,
 وزارة الثقافة,AM 1 - Ministries,Ministries,Ministry of Culture,1,0,0,0,0,
 المؤسسة العامة للاسكان والتطوير الحضري,AM 5 - Municipalities & State Companies,State companies & authorities,,2,0,0,0,0,
 المؤسسة الإستهلاكية المدنية,AM 5 - Municipalities & State Companies,State companies & authorities,,3,2,0,0,0,
-مديرية أشغال محافظة البلقاء,AM 5 - Municipalities & State Companies,Municipalities & local,,1,0,0,0,0,
 وزارة الزراعة / المركز الوطني للبحث والارشاد الزراعي,AM 1 - Ministries,Ministries,,1,0,0,0,0,
 مجلس الأعيان,AM 3 - Regulators & Agencies,Regulators & commissions,,1,0,0,0,0,
 دائرة قاضي القضاة,"AM 6 - Justice, Cyber & Digital",Justice & judiciary,Supreme Judge Department,1,0,0,0,0,
