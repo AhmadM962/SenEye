@@ -1,6 +1,6 @@
 company_no,name,bid_tenders,won_tenders,win_rate,won_value,won_value_2025_26,beat_seniors_it,top_brands,top_areas,top_entities,is_seniors_it
 200093495,شركه المهنيون للخدمات والتوريدات الطبيه الاردنيه,2,1.0,0.5,160992000.0,0.0,0,,Other infrastructure / cyber,مستشفى الجامعة الأردنية,False
-200000808,زين تك سوليوشنس - الاردن,67,23.0,0.34,6340692.146,5930323.666,0,Huawei | Dell | VMware | Fortinet,Servers and storage | Backup and recovery | Other,المركز الوطني للأمن السيبراني | وزارة التربية والتعليم | وزارة العدل,False
+200000808,زين تك سوليوشنس - الاردن,67,23.0,0.34,6340692.146,5930323.666,0,Huawei | Dell | VMware | Cisco,Servers and storage | Backup and recovery | Other,المركز الوطني للأمن السيبراني | وزارة التربية والتعليم | وزارة العدل,False
 200000067,العامه للحاسبات والالكترونيات,51,14.0,0.27,4029646.16,3419571.16,0,IBM | Lenovo (PCs) | VMware | Lenovo,Other infrastructure / cyber | Servers and storage | Backup and recovery,وزارة المالية / الجمارك الاردنية | وزارة الصحة | وزارة التربية والتعليم,False
 200099316,شركة التشابك للاعمال التكنولوجيه,33,6.0,0.18,2356227.89,2356227.89,0,Cisco | Dell | IBM,Network switching and Wi-Fi | Servers and storage | Other infrastructure / cyber,الجامعة الألمانية الأردنية | وزارة الصحة | مجلس النواب,False
 200014798,شركة اوفتك للانظمه المكتبيه والبنكيه ذ0م0م,17,8.0,0.47,2247908.68,2059988.6800000002,0,Fortinet | Forcepoint | Tenable,Next-gen firewall / network security | Other infrastructure / cyber | Data security / DLP / encryption,وزارة التربية والتعليم | دائرة المشتريات الحكومية | وزارة الخارجية وشؤون المغتربين,False
