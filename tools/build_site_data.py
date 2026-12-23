@@ -21,7 +21,7 @@ import re
 import statistics
 import sys
 from collections import Counter, defaultdict
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("../tender-monitor/seneye")
@@ -235,7 +235,7 @@ def main():
 # How fresh the data is (shown under the headline and in the footer)
 # ---------------------------------------------------------------------------
 def meta(tenders):
-    rows = {"built": (datetime.utcnow() + timedelta(hours=3)).date().isoformat()}  # Amman time
+    rows = {"built": datetime.now(timezone(timedelta(hours=3))).date().isoformat()}  # Amman time
     live = SRC.parent / "joneps_data" / "harvest_live.csv"
     pubs, checks = [], []
     if live.exists():
