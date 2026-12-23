@@ -162,7 +162,7 @@ def main():
     t_out.sort(key=lambda r: r["published"], reverse=True)
     write("tenders.csv", t_out, ["tender_no", "published", "year", "title", "entity", "account_manager", "fit", "area",
                                  "awarded_value", "winners", "seniors_it", "bidders", "partner_brands", "other_brands",
-                                 "partner_work", "status", "award_date", "joneps_url"])
+                                 "partner_work", "status", "award_date", "deadline", "joneps_url"])
 
     # coverage per entity, 2025-26
     lines = read("award_lines.csv")
@@ -197,10 +197,12 @@ def main():
     ren = []
     for r in read("renewal_forecast.csv"):
         name, _, am = canon(r["entity"], "", r["account_manager"])
-        ren.append(dict(r, entity=name, account_manager=am, joneps_url=joneps_url(args, r["tender_no"])))
+        ren.append(dict(r, entity=name, account_manager=am, joneps_url=joneps_url(args, r["tender_no"]),
+                        successor_url=joneps_url(args, r.get("successor_no", ""))))
     write("renewals.csv", ren, ["tender_no", "expected_tender", "expected_expiry", "entity", "account_manager", "title",
                                 "area", "brand", "partner_brand", "term_months", "term_source", "last_value",
-                                "incumbent", "seniors_it_incumbent", "joneps_url"])
+                                "incumbent", "seniors_it_incumbent", "joneps_url", "stage", "term_assumed",
+                                "successor_no", "successor_published", "successor_deadline", "successor_url"])
 
     # competitors: build_intel already counts core + adjacent tenders only
     write("competitors.csv", read("competitors.csv"),

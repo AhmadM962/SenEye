@@ -49,6 +49,7 @@
   <nav class="navlinks" id="navlinks">
     <div class="navgroup">
       <a href="#overview" data-group=""><span>Overview</span><b class="navbadge" data-badge="overview" hidden></b></a>
+      <a href="#top" data-group=""><span>This week</span><b class="navbadge" data-badge="top" hidden></b></a>
     </div>
     <div class="navgroup">
       <div class="navgroup-h">Sales insights</div>
@@ -107,12 +108,22 @@
     <div class="insight-grid" id="insight_list"></div>
   </section>
 
+  <section id="top" class="sect">
+    <div class="sect-head">
+      <div class="eyebrow">This week</div>
+      <h2>What to chase this week</h2>
+      <p class="take" id="take_top"></p>
+      <details class="about"><summary>About this list</summary><p>Open tenders, renewals and planned purchases in one list, ranked by a score that adds up visible parts: fit with the portfolio, partner brand, existing client, how few rivals usually bid at that buyer, timing and size. Every row shows its reasons. The score orders attention; it is not a win probability. Rebuilt with each weekly run; open JONEPS tenders appear only when the JONEPS data is fresh.</p></details>
+    </div>
+    <div class="card"><div id="top_table"></div></div>
+  </section>
+
   <section id="renewals" class="sect">
     <div class="sect-head">
       <div class="eyebrow">Pipeline</div>
       <h2>Renewal radar — what is coming up</h2>
       <p class="take" id="take_renewals"></p>
-      <details class="about"><summary>About this data</summary><p>Licences, support and maintenance contracts awarded on JONEPS that should come up for renewal: award date plus contract term, taken from the title, award lines or documents, otherwise assumed yearly. Approach the client and vendor before the tender is published.</p></details>
+      <details class="about"><summary>About this data</summary><p>Licences, support and maintenance contracts awarded on JONEPS that should come up for renewal: award date plus contract term, taken from the title, award lines or documents, otherwise assumed yearly (marked *). "Out to tender now" means the same buyer has already published a look-alike tender that is still open; a contract whose replacement tender has closed or been awarded is dropped from this list. Approach the client and vendor before the tender is published.</p></details>
     </div>
     <div class="card">
       <h3 data-help="Each column is a month. Its height is how many contracts should come up for renewal that month: blue on a Seniors IT partner brand, orange on another brand. Hover or tap a column for the contracts' last value.">Renewals by expected month, next 12 months</h3>

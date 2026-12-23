@@ -30,7 +30,10 @@
     return rows.filter((r) => (!a || r.account_manager === a) && (!c || !('client' in r) || r.client === 'yes'));
   };
   const now = Date.now();
-  const inRenewalWindow = (r) => { const d = utc(r.expected_tender).getTime(); return d >= now - 60 * DAY && d <= now + 365 * DAY; };
+  // A renewal whose replacement tender is already closed or awarded is no longer "due"; one that is out to tender now is.
+  const inRenewalWindow = (r) => { if (r.stage === 're-tendered') return false; if (r.stage === 'open now') return true; const d = utc(r.expected_tender).getTime(); return d >= now - 60 * DAY && d <= now + 365 * DAY; };
+  const STAGE = { 'open now': ['Out to tender now', 'ok'], 'due': ['Due - tender expected any day', 'warn'], 'next 90 days': ['Next 90 days', ''], 'later': ['Later', ''] };
+  const stageRank = (r) => ({ 'open now': 0, 'due': 1, 'next 90 days': 2, 'later': 3 }[r.stage] ?? 3);
 
   // ---------- small cell helpers ----------
   function pill(text, cls) { return el('span', 'pill ' + (cls || ''), text); }
@@ -494,6 +497,40 @@
     setText('t_renp', fmtInt(due.filter((r) => isTrue(r.partner_brand)).length));
   }
 
+  // ---------- This week: every live opportunity, scored (seneye/build_brief.py) ----------
+  const KINDS = { tender: 'Open tender', outside: 'Open tender · outside JONEPS', donor: 'Donor-funded tender', renewal: 'Renewal', plan: 'Planned purchase' };
+  const isOpenKind = (r) => r.kind === 'tender' || r.kind === 'outside' || r.kind === 'donor';
+  function drawTop() {
+    if (!D.top || !document.getElementById('top_table')) return;
+    const rows = byAm(D.top);
+    const nOpen = rows.filter(isOpenKind).length, nRen = rows.filter((r) => r.kind === 'renewal').length, nPlan = rows.filter((r) => r.kind === 'plan').length;
+    say('take_top', rows.length
+      ? [`${fmtInt(rows.length)} live opportunities: ${fmtInt(nOpen)} open tenders, ${fmtInt(nRen)} renewals due and ${fmtInt(nPlan)} planned purchases near their request date. The first ten are the ones to look at this week.`]
+      : ['Nothing live for this selection.']);
+    table('top_table', {
+      rows, pageSize: 10, placeholder: 'Search opportunity, entity or reason',
+      sort: { key: 'score', dir: -1 },
+      search: (r) => [r.title, r.entity, r.why, r.partner_brand, r.area].join(' '),
+      filters: [{ id: 'kind', label: 'Type', options: [['', 'All types'], ['open', 'Open tenders'], ['renewal', 'Renewals'], ['plan', 'Planned purchases']],
+        test: (r, v) => !v || (v === 'open' ? isOpenKind(r) : r.kind === v) }],
+      empty: 'Nothing live for this selection.',
+      columns: [
+        { key: 'score', label: 'Score', num: true, sortVal: (r) => num(r.score) * 1000 - num(r.rank) },
+        { key: 'title', label: 'Opportunity', cls: 'ar wrap', render: (r) => {
+          const box = el('span');
+          box.appendChild(pill(KINDS[r.kind] || r.kind, isOpenKind(r) ? 'ok' : (r.kind === 'renewal' ? 'warn' : '')));
+          box.appendChild(el('br'));
+          if (/^https?:\/\//.test(String(r.url || ''))) { const a = el('a', null, r.title); a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a); }
+          else box.appendChild(document.createTextNode(r.title));
+          return box;
+        } },
+        { key: 'entity', label: 'Entity', cls: 'ar', sortVal: (r) => r.entity },
+        { key: 'when', label: 'When', sortVal: (r) => r.when, render: (r) => (r.when ? (isOpenKind(r) ? 'closes ' + r.when : monthYear(utc(r.when))) : '') },
+        { key: 'why', label: 'Why', cls: 'wrap muted' },
+      ],
+    });
+  }
+
   function drawRenewals() {
     const rows = byAm(D.renewals).filter(inRenewalWindow);
     const start = d3.utcMonth.floor(new Date(now - 60 * DAY));
@@ -509,10 +546,14 @@
       const partner = rows.filter((r) => isTrue(r.partner_brand)).length;
       const busiest = [...months].sort((a, b) => (b.partner + b.other) - (a.partner + a.other))[0];
       const overdue = rows.filter((r) => utc(r.expected_tender).getTime() < now).length;
+      const openNow = rows.filter((r) => r.stage === 'open now').length;
+      const assumed = rows.filter((r) => isTrue(r.term_assumed)).length;
       say('take_renewals', rows.length
         ? [`${fmtInt(rows.length)} contracts should come up for renewal in the next 12 months, ${fmtInt(partner)} of them on Seniors IT partner brands.`,
           busiest && busiest.partner + busiest.other > 0 ? ` The busiest month is ${monthYear(busiest.key)}, with ${busiest.partner + busiest.other}.` : '',
-          overdue ? ` ${overdue} look already due, so the buyer may be preparing the tender now.` : '']
+          openNow ? ` ${openNow} ${openNow === 1 ? 'is' : 'are'} out to tender right now.` : '',
+          overdue ? ` ${overdue} look already due, so the buyer may be preparing the tender now.` : '',
+          assumed ? ` ${assumed} of the dates assume a one-year term because none was found.` : '']
         : ['No renewals expected in the next 12 months for this selection.']);
     }
     legend('ren_legend', [['s1', 'Seniors IT partner brand'], ['s2', 'Other brand']]);
@@ -528,15 +569,25 @@
     });
     table('ren_table', {
       rows, pageSize: 10, placeholder: 'Search entity, contract, brand or incumbent',
-      sort: { key: 'expected_tender', dir: 1 },
-      search: (r) => [r.entity, r.title, r.brand, r.incumbent, r.tender_no, r.area].join(' '),
+      sort: { key: 'stage', dir: 1 },
+      search: (r) => [r.entity, r.title, r.brand, r.incumbent, r.tender_no, r.area, r.stage].join(' '),
       filters: [{ id: 'brand', label: 'Brand', options: [['', 'All brands'], ['p', 'Partner brands'], ['o', 'Other brands']],
-        test: (r, v) => !v || (v === 'p') === isTrue(r.partner_brand) }],
+        test: (r, v) => !v || (v === 'p') === isTrue(r.partner_brand) },
+        { id: 'stage', label: 'Stage', options: [['', 'Any stage'], ['open now', 'Out to tender now'], ['due', 'Due'], ['next 90 days', 'Next 90 days'], ['later', 'Later']],
+          test: (r, v) => !v || r.stage === v }],
       empty: 'No renewals expected in the next 12 months for this selection.',
       columns: [
+        { key: 'stage', label: 'Stage', sortVal: (r) => stageRank(r) * 1e13 + utc(r.expected_tender).getTime(), render: (r) => {
+          const s = STAGE[r.stage] || STAGE.later;
+          if (r.stage === 'open now' && /^https:\/\/www\.joneps\.gov\.jo\//.test(String(r.successor_url || ''))) {
+            const a = el('a', 'pill ok', s[0] + (r.successor_deadline ? ' · closes ' + r.successor_deadline : '')); a.href = r.successor_url; a.target = '_blank'; a.rel = 'noopener'; return a;
+          }
+          return pill(s[0], s[1]);
+        } },
         { key: 'expected_tender', label: 'Expected tender', date: true, sortVal: (r) => r.expected_tender, render: (r) => {
           const d = utc(r.expected_tender);
-          return d.getTime() < now ? pill(monthYear(d) + ' · due', 'warn') : monthYear(d);
+          const txt = monthYear(d) + (isTrue(r.term_assumed) ? ' *' : '');
+          return d.getTime() < now ? pill(txt + ' · due', 'warn') : txt;
         } },
         { key: 'entity', label: 'Entity', cls: 'ar', sortVal: (r) => r.entity },
         { key: 'title', label: 'Contract', cls: 'ar wrap' },
@@ -1350,7 +1401,7 @@
     drawPricing(); drawSeniors(); drawH2H(); drawLocks(); drawCompetition(); drawOutside(); drawPipeline(); drawBudget(); drawDonors();
   }
   function drawAll() {
-    drawKpis(); drawRenewals(); drawMarket(); drawSeniors(); drawH2H(); drawPricing(); drawLocks(); drawCompetition();
+    drawKpis(); drawTop(); drawRenewals(); drawMarket(); drawSeniors(); drawH2H(); drawPricing(); drawLocks(); drawCompetition();
     drawInsights(); drawEntities(); drawCompetitors(); drawInstalledBase(); drawTenders(); drawOutside(); drawPipeline(); drawBudget(); drawDonors(); drawBadges();
   }
 
@@ -1479,6 +1530,7 @@
     const today = new Date().toISOString().slice(0, 10);
     const counts = {
       renewals: [byAm(D.renewals || []).filter(inRenewalWindow).length, 'renewals due in the next 12 months'],
+      top: [byAm(D.top || []).filter(isOpenKind).length, 'open tenders now', true],
       outside: [byAm(D.outside || []).filter((r) => r.deadline && r.deadline >= today).length, 'open now', true],
       donors: [byAm(D.donors || []).filter((r) => r.open === 'yes').length, 'open now', true],
       pipeline: [byAm(D.pipeline || []).filter((r) => r.fiscal_year >= today.slice(0, 4) && r.status !== 'tendered' && r.status !== 'possibly tendered').length, 'planned items not tendered yet'],
@@ -1536,7 +1588,7 @@
 
   const files = ['tenders', 'renewals', 'seniors_it', 'coverage', 'competitors', 'installed_base',
     'prices', 'price_tenders', 'head_to_head', 'brand_specs', 'buyers'];
-  const optional = ['outside', 'pipeline', 'it_budget', 'budget_projects', 'donors', 'donor_winners', 'meta'];  // missing file: the section shows empty instead of the page failing
+  const optional = ['outside', 'pipeline', 'it_budget', 'budget_projects', 'donors', 'donor_winners', 'meta', 'top'];  // missing file: the section shows empty instead of the page failing
   Promise.all([...files.map((f) => d3.csv(`data/${f}.csv`)), ...optional.map((f) => d3.csv(`data/${f}.csv`).catch(() => []))])
     .then((sets) => { D = Object.fromEntries([...files, ...optional].map((f, i) => [f, sets[i]])); drawAsOf(); drawAll(); })
     .catch((err) => {

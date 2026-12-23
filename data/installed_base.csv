@@ -96,7 +96,6 @@ entity,account_manager,area,brand,partner_brand,last_purchase,purchases,total_va
 المركز الوطني لمكافحة الأوبئة والأمراض السارية,AM 4 - Health & Education,Network switching and Wi-Fi,Aruba,True,2026-03-25,1,3525.47,Access Point,الافاق لتكنولوجيا ربط الشبكات,2025003876-04,
 المركز الوطني لمكافحة الأوبئة والأمراض السارية,AM 4 - Health & Education,Network switching and Wi-Fi,Juniper,False,2026-03-25,1,5454.32,Network Switch,الافاق لتكنولوجيا ربط الشبكات,2025003876-04,
 دائرة المشتريات الحكومية,AM 2 - Finance & Revenue,Other infrastructure / cyber,IBM,False,2026-04-12,1,58000.0,IBM Db2 Standard Edition,الاردنيه لاداره الانظمه والاعمال والوكالات,2025003908-00,
-الجامعة الألمانية الأردنية,AM 4 - Health & Education,Other infrastructure / cyber,Dell,False,2026-04-22,1,262569.0,"Design, Delivery, and Commissioning of AI-Enabled Computing Solution",شركة التشابك للاعمال التكنولوجيه,2025003136-07,
 وزارة الصناعة والتجارة والتموين,AM 1 - Ministries,Backup and recovery,Commvault,False,2026-04-23,1,79239.6,Data storage and backup,ش البحرينيه الاردنية للتقنيه والاتصالات/ش المجموعه الاولى سا,2025003709-03,yes
 وزارة التعليم العالي و البحث العلمي,AM 4 - Health & Education,Next-gen firewall / network security,Fortinet,True,2026-04-23,1,3555.435,FortiGate-201F renewal,شركة القزحية للتكنولوجيا,2026000938-00,
 وزارة الخارجية وشؤون المغتربين,AM 1 - Ministries,Other infrastructure / cyber,Bitdefender,False,2026-05-13,1,9929.6,Bitdefender GravityZone Business Security Enterprise (Ultra) + (PHASR),محمد الحروب وشركاه,2026001089-01,
@@ -139,7 +138,7 @@ entity,account_manager,area,brand,partner_brand,last_purchase,purchases,total_va
 وزارة العمل,AM 1 - Ministries,Next-gen firewall / network security,Sophos,True,2026-10-28,1,9700.01,SOPHOS XGS 3300,مايا الاولى للبرمجيات,2026003937-02,
 وزارة العدل,"AM 6 - Justice, Cyber & Digital",Network switching and Wi-Fi,Juniper,False,2026-11-15,3,40593.03,ADT-PS1,الافاق لتكنولوجيا ربط الشبكات,2026002723-02,
 وزارة التربية والتعليم,AM 4 - Health & Education,Next-gen firewall / network security,Fortinet,True,2026-11-16,3,482128.48,Renewal of FortiGate 2601F UTP Licenses for 3 years,شركة اوفتك للانظمه المكتبيه والبنكيه ذ0م0م,2026003112-01,
-الجامعة الألمانية الأردنية,AM 4 - Health & Education,Servers and storage,Dell,False,2026-11-16,1,11631.32,Disk Expansion SSD Line,شركة التشابك للاعمال التكنولوجيه,2026003492-01,
+الجامعة الألمانية الأردنية,AM 4 - Health & Education,Servers and storage,Dell,False,2026-11-16,2,274200.32,Disk Expansion SSD Line,شركة التشابك للاعمال التكنولوجيه,2026003492-01,
 الجامعة الألمانية الأردنية,AM 4 - Health & Education,Servers and storage,IBM,False,2026-11-16,1,835.2,Tape Media Cartridges (,شركة التشابك للاعمال التكنولوجيه,2026003492-01,
 وزارة المالية,AM 2 - Finance & Revenue,Servers and storage,Oracle,False,2026-11-17,1,48000.0,X86 server maintenance,زين تك سوليوشنس - الاردن,2026003219-01,yes
 وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital",Servers and storage,HPE,True,2026-11-18,1,954765.84,HPE PROLIANT DL360 G12 FOR NUTANIX,الشركة الاردنية للانظمة الالكترونية,2026003095-04,yes
