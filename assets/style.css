@@ -314,3 +314,8 @@ footer { font-size: 12.5px; color: var(--muted); text-align: center; padding-top
 .clients-only + .am { margin-left: 14px; }
 @media (max-width: 860px) { .clients-only span { display: none; } .clients-only::after { content: "Clients"; } }
 @media (max-width: 520px) { .clients-only::after { content: ""; } }
+
+/* data freshness line */
+.asof { margin: 10px 0 0; font-size: 13px; opacity: .75; }
+.hero .asof { color: rgba(255, 255, 255, .75); }
+.asof.stale, footer .stale { opacity: 1; color: #ffb4a8; font-weight: 600; }

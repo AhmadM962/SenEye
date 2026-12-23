@@ -1519,11 +1519,26 @@
     clearTimeout(resizeTimer); resizeTimer = setTimeout(() => D && drawCharts(), 150);
   });
 
+  // ---------- how fresh the data is ----------
+  function drawAsOf() {
+    const m = Object.fromEntries((D.meta || []).map((r) => [r.key, r.value]));
+    const fmtDay = (s) => { const d = new Date(s + 'T00:00:00Z'); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+    const parts = [];
+    if (m.joneps_published_to) parts.push(`JONEPS tenders published up to ${fmtDay(m.joneps_published_to)}`);
+    if (m.joneps_status_checked) parts.push(`awards and statuses checked ${fmtDay(m.joneps_status_checked)}`);
+    if (m.built) parts.push(`page built ${fmtDay(m.built)}`);
+    const text = parts.join(' · ');
+    document.querySelectorAll('[data-asof]').forEach((e) => { e.textContent = text; e.hidden = !text; });
+    if (m.joneps_published_to && (Date.now() - new Date(m.joneps_published_to + 'T00:00:00Z')) > 14 * 864e5) {
+      document.querySelectorAll('[data-asof]').forEach((e) => e.classList.add('stale'));
+    }
+  }
+
   const files = ['tenders', 'renewals', 'seniors_it', 'coverage', 'competitors', 'installed_base',
     'prices', 'price_tenders', 'head_to_head', 'brand_specs', 'buyers'];
-  const optional = ['outside', 'pipeline', 'it_budget', 'budget_projects', 'donors', 'donor_winners'];  // missing file: the section shows empty instead of the page failing
+  const optional = ['outside', 'pipeline', 'it_budget', 'budget_projects', 'donors', 'donor_winners', 'meta'];  // missing file: the section shows empty instead of the page failing
   Promise.all([...files.map((f) => d3.csv(`data/${f}.csv`)), ...optional.map((f) => d3.csv(`data/${f}.csv`).catch(() => []))])
-    .then((sets) => { D = Object.fromEntries([...files, ...optional].map((f, i) => [f, sets[i]])); drawAll(); })
+    .then((sets) => { D = Object.fromEntries([...files, ...optional].map((f, i) => [f, sets[i]])); drawAsOf(); drawAll(); })
     .catch((err) => {
       console.error(err);
       document.querySelectorAll('.chart, [id$="_table"]').forEach((h) => { h.replaceChildren(el('div', 'empty', 'The data could not load.')); });

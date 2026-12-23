@@ -21,7 +21,7 @@ import re
 import statistics
 import sys
 from collections import Counter, defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("../tender-monitor/seneye")
@@ -224,10 +224,38 @@ def main():
           ["entity", "account_manager", "area", "brand", "partner_brand", "last_purchase", "purchases", "total_value",
            "last_product", "incumbent", "last_tender"])
 
+    meta(tenders)
     insights(args, canon, tenders)
     outside(canon)
     pipeline(canon)
     donors(canon)
+
+
+# ---------------------------------------------------------------------------
+# How fresh the data is (shown under the headline and in the footer)
+# ---------------------------------------------------------------------------
+def meta(tenders):
+    rows = {"built": (datetime.utcnow() + timedelta(hours=3)).date().isoformat()}  # Amman time
+    live = SRC.parent / "joneps_data" / "harvest_live.csv"
+    pubs, checks = [], []
+    if live.exists():
+        with open(live, encoding="utf-8-sig", newline="") as f:
+            for r in csv.DictReader(f):
+                p, c = day(r.get("publication_date")), day(r.get("status_checked"))
+                if p:
+                    pubs.append(p)
+                if c:
+                    checks.append(c)
+    else:
+        pubs = [d for d in (day(r["published"]) for r in tenders) if d]
+    if pubs:
+        rows["joneps_published_to"] = max(pubs).isoformat()
+    if checks:
+        rows["joneps_status_checked"] = max(checks).isoformat()
+    decided = [d for d in (day(r.get("award_date")) for r in tenders) if d]
+    if decided:
+        rows["awards_to"] = max(decided).isoformat()
+    write("meta.csv", [{"key": k, "value": v} for k, v in rows.items()], ["key", "value"])
 
 
 # ---------------------------------------------------------------------------
