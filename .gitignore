@@ -1,0 +1,3 @@
+# internal files: never publish (named people, lead notes)
+data/leads_internal.json
+data/*_internal.*

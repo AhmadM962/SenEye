@@ -537,6 +537,61 @@
     });
   }
 
+  // ---------- Who to contact (private/leads/build_site_leads.py) ----------
+  // contact_points.csv is public. leads_internal.json exists only on the company PC (git ignores it), so the
+  // named people below never reach the public site.
+  function drawContacts() {
+    const mount = document.getElementById('contacts_list');
+    if (!mount) return;
+    const pts = byAm(D.contact_points || []);
+    const inner = D.leads_internal && Array.isArray(D.leads_internal.people) ? D.leads_internal : null;
+    const people = inner ? byAm(inner.people) : [];
+    const by = new Map();
+    const slot = (name) => { if (!by.has(name)) by.set(name, { entity: name, pt: null, people: [] }); return by.get(name); };
+    pts.forEach((p) => { slot(p.entity).pt = p; });
+    people.forEach((p) => { slot(p.entity).people.push(p); });
+    const rows = [...by.values()].sort((a, b) => (b.people.length - a.people.length) || ((b.pt && b.pt.it_unit ? 1 : 0) - (a.pt && a.pt.it_unit ? 1 : 0)) || a.entity.localeCompare(b.entity, 'ar'));
+    const withUnit = pts.filter((p) => p.it_unit).length;
+    say('take_contacts', rows.length
+      ? [`${fmtInt(pts.length)} ${pts.length === 1 ? 'entity has' : 'entities have'} a published contact point; for ${fmtInt(withUnit)} we know the official name of the IT unit to ask for.`,
+        inner ? ` Internal file on this computer: ${fmtInt(people.length)} named ${people.length === 1 ? 'person' : 'people'} at ${fmtInt(new Set(people.map((p) => p.entity)).size)} entities, read on ${inner.built}.` : ' Named people are kept in an internal file and are not shown on this site.']
+      : ['No contact points for this selection.']);
+    mount.replaceChildren();
+    const tone = { 'CONFIRMED AT SOURCE': ['confirmed at source', 'ok'], 'FROM A TENDER DOCUMENT': ['from a tender document', 'warn'], 'NOT CONFIRMED': ['not confirmed', 'bad'] };
+    rows.forEach((r) => {
+      const card = el('details', 'details card tp');
+      const sum = el('summary'); const head = el('span', 'tp-head'); const t = el('b', null, r.entity); t.dir = 'auto'; head.appendChild(t);
+      const bits = [];
+      if (r.pt && r.pt.it_unit) bits.push('IT unit named');
+      if (r.pt && r.pt.switchboard) bits.push('switchboard');
+      const boxes = r.pt && r.pt.mailboxes ? r.pt.mailboxes.split(';').map((s) => s.trim()).filter(Boolean) : [];
+      if (boxes.length) bits.push(`${boxes.length} ${boxes.length === 1 ? 'mailbox' : 'mailboxes'}`);
+      head.appendChild(el('span', 'muted', bits.join(' · '))); sum.appendChild(head);
+      if (r.people.length) sum.appendChild(pill(`${r.people.length} named, internal`, 'ok'));
+      card.appendChild(sum);
+      const body = el('div', 'tp-body'); const dl = el('dl', 'tp-facts');
+      const put = (k, v) => { if (!v) return; const c = el('div'); c.appendChild(el('dt', 'muted', k)); const dd = el('dd', null, v); dd.dir = 'auto'; c.appendChild(dd); dl.appendChild(c); };
+      if (r.pt) { put('Ask for', r.pt.it_unit); put('Switchboard', r.pt.switchboard); put('Published mailboxes', boxes.join(', ')); put('Source', r.pt.source); }
+      body.appendChild(dl);
+      if (r.people.length) {
+        body.appendChild(el('h4', null, 'Named contacts (internal file, not published)'));
+        const ul = el('ul', 'tp-riv');
+        r.people.forEach((p) => {
+          const li = el('li'); const b = el('b', null, p.name); b.dir = 'auto'; li.appendChild(b);
+          li.appendChild(el('span', null, ` ${p.role}. `));
+          const tn = tone[p.label] || [String(p.label || '').toLowerCase(), 'warn']; li.appendChild(pill(tn[0], tn[1]));
+          const how = [p.email, p.phone].filter(Boolean).join(', ');
+          if (how) { const c = el('div', null, how); c.dir = 'auto'; li.appendChild(c); }
+          const note = el('div', 'muted', `${p.status} Source: ${p.source}, ${p.source_date}.`); note.dir = 'auto'; li.appendChild(note);
+          if (/^https?:\/\//.test(p.link || '')) { const a = el('a', null, 'Open the source'); a.href = p.link; a.target = '_blank'; a.rel = 'noopener'; li.appendChild(a); }
+          ul.appendChild(li);
+        });
+        body.appendChild(ul);
+      }
+      card.appendChild(body); mount.appendChild(card);
+    });
+  }
+
   // ---------- Open tender pages (seneye/build_tender_pages.py) ----------
   function drawPages() {
     const mount = document.getElementById('pages_list');
@@ -1489,7 +1544,7 @@
     drawPricing(); drawSeniors(); drawH2H(); drawLocks(); drawCompetition(); drawOutside(); drawPipeline(); drawBudget(); drawDonors();
   }
   function drawAll() {
-    drawKpis(); drawTop(); drawPages(); drawRenewals(); drawMarket(); drawSeniors(); drawH2H(); drawPricing(); drawLocks(); drawCompetition();
+    drawKpis(); drawTop(); drawPages(); drawContacts(); drawRenewals(); drawMarket(); drawSeniors(); drawH2H(); drawPricing(); drawLocks(); drawCompetition();
     drawInsights(); drawEntities(); drawCompetitors(); drawInstalledBase(); drawTenders(); drawOutside(); drawPipeline(); drawBudget(); drawDonors(); drawBadges();
   }
 
@@ -1683,10 +1738,11 @@
 
   const files = ['tenders', 'renewals', 'seniors_it', 'coverage', 'competitors', 'installed_base',
     'prices', 'price_tenders', 'head_to_head', 'brand_specs', 'buyers'];
-  const optional = ['outside', 'pipeline', 'it_budget', 'budget_projects', 'donors', 'donor_winners', 'meta', 'top', 'heartbeat'];  // missing file: the section shows empty instead of the page failing
+  const optional = ['outside', 'pipeline', 'it_budget', 'budget_projects', 'donors', 'donor_winners', 'meta', 'top', 'heartbeat', 'contact_points'];  // missing file: the section shows empty instead of the page failing
   Promise.all([...files.map((f) => d3.csv(`data/${f}.csv`)), ...optional.map((f) => d3.csv(`data/${f}.csv`).catch(() => [])),
-    d3.json('data/tender_pages.json').catch(() => null)])
-    .then((sets) => { D = Object.fromEntries([...files, ...optional, 'tender_pages'].map((f, i) => [f, sets[i]])); drawAsOf(); drawAll(); })
+    d3.json('data/tender_pages.json').catch(() => null),
+    d3.json('data/leads_internal.json').catch(() => null)])   // internal file: present only on the company PC
+    .then((sets) => { D = Object.fromEntries([...files, ...optional, 'tender_pages', 'leads_internal'].map((f, i) => [f, sets[i]])); drawAsOf(); drawAll(); })
     .catch((err) => {
       console.error(err);
       document.querySelectorAll('.chart, [id$="_table"]').forEach((h) => { h.replaceChildren(el('div', 'empty', 'The data could not load.')); });
