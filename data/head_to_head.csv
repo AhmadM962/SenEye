@@ -1,11 +1,11 @@
 company_no,name,met,they_cheaper,we_cheaper,they_won,we_won,bids,wins,win_rate,won_value,top_brands,top_areas,tenders
-200017985,شركة اسناد لتكنولوجيا المعلومات ذ0م0م-برو تكنولوجي,8,4,4,1,2,33,16,0.485,633001.27,"Veeam, Nutanix, Forcepoint","Backup and recovery, Servers and storage",2023000745-01 2023000756-02 2023001231-03 2024002010-04 2024002189-03 2024002541-00 2026001084-01 2026002997-01
+200017985,شركة اسناد لتكنولوجيا المعلومات ذ0م0م-برو تكنولوجي,8,4,4,1,2,34,17,0.5,640355.67,"Veeam, Nutanix, Forcepoint","Other infrastructure / cyber, Backup and recovery",2023000745-01 2023000756-02 2023001231-03 2024002010-04 2024002189-03 2024002541-00 2026001084-01 2026002997-01
 200022403,ش البحرينيه الاردنية للتقنيه والاتصالات/ش المجموعه الاولى سا,5,3,2,1,1,36,17,0.472,1519263.61,"Huawei, Umniah, Hikvision","Other infrastructure / cyber, Next-gen firewall / network security",2024002189-03 2024002541-00 2026000968-00 2026001084-01 2026001755-04
 200026838,الافاق لتكنولوجيا ربط الشبكات,4,2,2,0,0,35,17,0.486,963989.14,"Juniper, HPE, Datwyler","Network switching and Wi-Fi, Other infrastructure / cyber",2023000756-02 2024002189-03 2025001957-03 2026002997-01
 200157377,شركة النسيج الكوني للحلول التقنية,4,2,2,0,1,9,3,0.333,286044.59,"Fidelis, Fortinet, HPE","Network switching and Wi-Fi, Next-gen firewall / network security",2023000756-02 2023001231-03 2025001957-03 2026002997-01
 200124658,شركة باء ميم باء للتكنولوجيا,4,2,2,0,0,18,5,0.278,784505.05,"Pure Storage, Pure, Thales","Servers and storage, Other",2024001145-01 2024002010-04 2025001957-03 2026000745-00
 200128015,مايا الاولى للبرمجيات,3,3,0,2,0,13,11,0.846,437257.96,"TP-Link, Forcepoint, Barracuda","Next-gen firewall / network security, Network switching and Wi-Fi",2024002189-03 2024002746-01 2025001957-03
-200028548,الشركة الاهليه للكمبيوتر/مكتب الهندسه والكمبيوتر,3,1,2,0,0,23,7,0.304,324557.43,"Oracle, Tableau, VMware","Other infrastructure / cyber, Servers and storage",2025001957-03 2026000968-00 2026001755-04
+200028548,الشركة الاهليه للكمبيوتر/مكتب الهندسه والكمبيوتر,3,1,2,0,0,24,8,0.333,330796.43,"Oracle, Tableau, VMware","Other infrastructure / cyber, Servers and storage",2025001957-03 2026000968-00 2026001755-04
 200123266,أمن التقنية للاستشارات والتدريب,3,0,3,0,0,19,7,0.368,360761,"ITS C&T, PMI, INE","Other infrastructure / cyber, XDR / EDR",2023000756-02 2025001957-03 2026001222-01
 200106929,المصفوفه لتكنولوجيا الاعمال,2,2,0,0,1,27,9,0.333,1086384.55,"Excel, Dahua, Acer","Other infrastructure / cyber, Network switching and Wi-Fi",2024002189-03 2024002523-05
 200159269,موستار لخدمات الكمبيوتر,2,2,0,1,0,9,2,0.222,68922.64,"Proxmox, MostarIT","Vulnerability management / penetration testing (own service), Servers and storage",2025001957-03 2026001084-01
@@ -15,7 +15,7 @@ company_no,name,met,they_cheaper,we_cheaper,they_won,we_won,bids,wins,win_rate,w
 200024049,شركه الفضاء الرابع لانظمه الكمبيوتر ذ م م,1,1,0,0,0,3,1,0.333,16472,Ivanti,Other,2024001145-01
 200000622,مؤسسة ابو شريف للاتصالات,1,1,0,0,0,4,1,0.25,6339.4,Grandstream & Passive Network Components,Other infrastructure / cyber,2024002189-03
 200096088,ابورحيم وعامر والبحيصي,1,1,0,0,0,1,0,0.0,0,,,2024002189-03
-200009732,الاردنيه لاداره الانظمه والاعمال والوكالات,1,1,0,0,0,27,15,0.556,1361933.86,"Cisco, Lenovo, Dell","Other infrastructure / cyber, Next-gen firewall / network security",2025001957-03
+200009732,الاردنيه لاداره الانظمه والاعمال والوكالات,1,1,0,0,0,28,16,0.571,1429213.86,"Cisco, Lenovo, Dell","Other infrastructure / cyber, Next-gen firewall / network security",2025001957-03
 200152601,شركة القزحية للتكنولوجيا,1,1,0,0,0,17,7,0.412,190569.56,"Adobe, Fortinet, Kaspersky","Other infrastructure / cyber, Next-gen firewall / network security",2025002716-00
 100340519,مركز سمير ابو طاحون,1,1,0,0,0,4,1,0.25,52000,Smt center,Vulnerability management / penetration testing (own service),2026001084-01
 200160338,الابتكار لخدمات الانترنت و التجارة الالكترونية,1,1,0,0,0,3,0,0.0,0,,,2026001084-01

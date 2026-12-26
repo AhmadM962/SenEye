@@ -65,7 +65,6 @@ entity,account_manager,area,brand,partner_brand,last_purchase,purchases,total_va
 وزارة المالية / الجمارك الاردنية,AM 2 - Finance & Revenue,Other,VMware,True,2026-06-10,2,292682.4,تجديد رخص دعم فني نظام VMware,العامه للحاسبات والالكترونيات,2025001959-05,
 وزارة المالية / الجمارك الاردنية,AM 2 - Finance & Revenue,Vulnerability management / penetration testing (own service),Tenable,True,2025-04-10,1,13490.0,Tenable,شركة اوفتك للانظمه المكتبيه والبنكيه ذ0م0م,2024001291-02,
 دائرة الأراضي والمساحة,AM 2 - Finance & Revenue,Servers and storage,Dell,False,2025-04-22,2,54904.0,اتفاقية صيانة اجهزة الخوادم المركزية وملحقاتها 2025-2027,زين تك سوليوشنس - الاردن,2025000525-02,
-وزارة المالية,AM 2 - Finance & Revenue,Servers and storage,HPE,True,2025-05-27,1,35774.4,صيانة الخوادم في وزارة المالية,شركة اللوازم العلميه والطبيه,2024000899-13,yes
 المركز الوطني للأمن السيبراني,"AM 6 - Justice, Cyber & Digital",Vulnerability management / penetration testing (own service),Tenable,True,2025-05-27,1,27094.12,Tenable,شركة اسناد لتكنولوجيا المعلومات ذ0م0م-برو تكنولوجي,2025001037-01,yes
 وزارة الخارجية وشؤون المغتربين,AM 1 - Ministries,Other infrastructure / cyber,Nutanix,False,2025-06-04,1,13305.2,Nutanix Renewal,شركة اسناد لتكنولوجيا المعلومات ذ0م0م-برو تكنولوجي,2025001411-00,
 هيئة تنظيم النقل البري,AM 3 - Regulators & Agencies,Next-gen firewall / network security,Sophos,True,2025-06-17,1,5800.0,Sophos XGS2100 Firewall Device with Sophos XStream Protection License 3 Years.,اجياد الاردن للانظمة التقنية,2025001500-01,
@@ -94,8 +93,7 @@ entity,account_manager,area,brand,partner_brand,last_purchase,purchases,total_va
 وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital",Other infrastructure / cyber,Nutanix,False,2026-02-02,1,203099.76,Nutanix License,زين تك سوليوشنس - الاردن,2025004168-01,yes
 وزارة المالية / الجمارك الاردنية,AM 2 - Finance & Revenue,Network switching and Wi-Fi,Huawei,False,2026-02-03,2,63812.64,Huawei Computer Network Development Project – Al-Omari Customs,مؤسسة التردد الفائق للانظمة الكهربائية والميكانيكية,2025003531-00,
 المركز الوطني لمكافحة الأوبئة والأمراض السارية,AM 4 - Health & Education,Network switching and Wi-Fi,Aruba,True,2026-03-25,1,3525.47,Access Point,الافاق لتكنولوجيا ربط الشبكات,2025003876-04,
-المركز الوطني لمكافحة الأوبئة والأمراض السارية,AM 4 - Health & Education,Network switching and Wi-Fi,Juniper,False,2026-03-25,1,5454.32,Network Switch,الافاق لتكنولوجيا ربط الشبكات,2025003876-04,
-دائرة المشتريات الحكومية,AM 2 - Finance & Revenue,Other infrastructure / cyber,IBM,False,2026-04-12,1,58000.0,IBM Db2 Standard Edition,الاردنيه لاداره الانظمه والاعمال والوكالات,2025003908-00,
+المركز الوطني لمكافحة الأوبئة والأمراض السارية,AM 4 - Health & Education,Network switching and Wi-Fi,Juniper,False,2026-03-25,1,5454.320000000001,SFP+ 10G SR Transceiver,الافاق لتكنولوجيا ربط الشبكات,2025003876-04,
 وزارة الصناعة والتجارة والتموين,AM 1 - Ministries,Backup and recovery,Commvault,False,2026-04-23,1,79239.6,Data storage and backup,ش البحرينيه الاردنية للتقنيه والاتصالات/ش المجموعه الاولى سا,2025003709-03,yes
 وزارة التعليم العالي و البحث العلمي,AM 4 - Health & Education,Next-gen firewall / network security,Fortinet,True,2026-04-23,1,3555.435,FortiGate-201F renewal,شركة القزحية للتكنولوجيا,2026000938-00,
 وزارة الخارجية وشؤون المغتربين,AM 1 - Ministries,Other infrastructure / cyber,Bitdefender,False,2026-05-13,1,9929.6,Bitdefender GravityZone Business Security Enterprise (Ultra) + (PHASR),محمد الحروب وشركاه,2026001089-01,
@@ -106,14 +104,14 @@ entity,account_manager,area,brand,partner_brand,last_purchase,purchases,total_va
 وزارة الخارجية وشؤون المغتربين,AM 1 - Ministries,Other,Tenable,True,2026-06-01,1,15370.0,تجديد رخص Tenable,شركة اسناد لتكنولوجيا المعلومات ذ0م0م-برو تكنولوجي,2026001546-00,
 وزارة الخارجية وشؤون المغتربين,AM 1 - Ministries,Servers and storage,Nutanix,False,2026-06-01,1,21361.4,تجديد رخص Nutanix,شركة اسناد لتكنولوجيا المعلومات ذ0م0م-برو تكنولوجي,2026001518-00,
 وزارة الخارجية وشؤون المغتربين,AM 1 - Ministries,Network switching and Wi-Fi,Cisco,False,2026-06-08,1,38164.0,C9300s 48 Ports,الاردنيه لاداره الانظمه والاعمال والوكالات,2026001192-01,
-وزارة العدل,"AM 6 - Justice, Cyber & Digital",Servers and storage,Huawei,False,2026-06-10,1,282.0,Huawei Box 310,زين تك سوليوشنس - الاردن,2025001962-01,
+وزارة العدل,"AM 6 - Justice, Cyber & Digital",Servers and storage,Huawei,False,2026-06-10,1,282.0,Recording server,زين تك سوليوشنس - الاردن,2025001962-01,
 وزارة التربية والتعليم,AM 4 - Health & Education,Network switching and Wi-Fi,Huawei,False,2026-06-10,1,63382.4,Port Managed Switch 24,المصفوفه لتكنولوجيا الاعمال,2024003770-03,
 وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital",Backup and recovery,Barracuda,True,2026-06-17,1,29321.32,"BWF660b,BWF660a-e ,BWF660a-h ,BPS-RMQS-01,حسب وثائق العطاء ويمثل Lot3",مايا الاولى للبرمجيات,2025003784-03,yes
 وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital",Backup and recovery,Dell,False,2026-06-17,1,43395.6,"Oracle Server , KVM Server",زين تك سوليوشنس - الاردن,2025003784-03,yes
 وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital",Backup and recovery,HPE,True,2026-06-17,1,111177.4,servers and storage,الشركة الاردنية للانظمة الالكترونية,2025003784-03,yes
 وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital",Backup and recovery,Lenovo (PCs),False,2026-06-17,1,388.6,Lenovo Think Center M70t Gen 5,الاردنيه لاداره الانظمه والاعمال والوكالات,2025003784-03,yes
 وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital",Backup and recovery,Veeam,False,2026-06-17,2,236074.91,Veeam License,شركة اسناد لتكنولوجيا المعلومات ذ0م0م-برو تكنولوجي,2025004433-01,yes
-وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital",Network switching and Wi-Fi,HPE,True,2026-06-17,1,28155.2,R8Q68A Aruba 6200M 24G CL4 PoE 4SFP+ Sw 1 H90J7E Aruba 3Y FC NBD Exch 6200M 24G PoE SVC 1 JL086A Aru,ألف تاء للحلول التقنية,2025004178-02,yes
+وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital",Network switching and Wi-Fi,HPE,True,2026-06-17,1,28155.2,S1E83A HPE ANW AP-503 (RW10) Campus AP 1 H69W9E Aruba 3Y FC NBD Exch AP-503 10 Pack SVC 1 JW047A AP-,ألف تاء للحلول التقنية,2025004178-02,yes
 وزارة الخارجية وشؤون المغتربين,AM 1 - Ministries,Network switching and Wi-Fi,HPE,True,2026-06-25,1,8700.0,Wireless controller renewal,شركة النسيج الكوني للحلول التقنية,2026001190-01,
 دائرة الأراضي والمساحة,AM 2 - Finance & Revenue,Other infrastructure / cyber,Bitdefender,False,2026-06-29,1,18246.8,Bitdefender GravityZone PHASR,محمد الحروب وشركاه,2026001364-01,
 وزارة العدل,"AM 6 - Justice, Cyber & Digital",Next-gen firewall / network security,Sophos,True,2026-07-13,2,114144.0,SOPHOS XGS 4300,مايا الاولى للبرمجيات,2026001605-00,
@@ -130,7 +128,7 @@ entity,account_manager,area,brand,partner_brand,last_purchase,purchases,total_va
 وزارة الخارجية وشؤون المغتربين,AM 1 - Ministries,Other,Ivanti,True,2026-09-23,1,16472.0,Ivanti Endpoint Manager,شركه الفضاء الرابع لانظمه الكمبيوتر ذ م م,2026002955-02,
 وزارة الخارجية وشؤون المغتربين,AM 1 - Ministries,Servers and storage,HPE,True,2026-09-23,1,20996.0,HPE Sever Tech Care Basis SVC عقد صيانة,شركة اللوازم العلميه والطبيه,2026003053-01,
 وزارة المالية / دائرة ضريبة الدخل والمبيعات,AM 2 - Finance & Revenue,Next-gen firewall / network security,Barracuda,True,2026-09-30,1,95932.0,كما هو وارد في المواصفات المرفقة - اجهزة جدار حماية لتطبيقات الويب (WAF),مايا الاولى للبرمجيات,2026001184-03,
-وزارة التربية والتعليم,AM 4 - Health & Education,Servers and storage,Huawei,False,2026-10-15,1,3299599.56,Network Wireless Controllers,زين تك سوليوشنس - الاردن,2026001813-06,
+وزارة التربية والتعليم,AM 4 - Health & Education,Servers and storage,Huawei,False,2026-10-15,1,3299599.56,Servers,زين تك سوليوشنس - الاردن,2026001813-06,
 وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital",Other infrastructure / cyber,Cisco,False,2026-10-18,1,1540000.0,"SGN Infrastructure-Network Equipment Support, Maintenance, and Replacement",شركة التشابك للاعمال التكنولوجيه,2026002153-01,yes
 وزارة الخارجية وشؤون المغتربين,AM 1 - Ministries,Next-gen firewall / network security,Palo Alto,True,2026-10-21,1,28041.84,Palo Alto,الاردنيه لاداره الانظمه والاعمال والوكالات,2026003234-01,
 وزارة الداخلية,"AM 6 - Justice, Cyber & Digital",Next-gen firewall / network security,Palo Alto,True,2026-10-28,1,34607.44,PaloAlto PA-3220,الاردنيه لاداره الانظمه والاعمال والوكالات,2026004101-02,
@@ -138,7 +136,7 @@ entity,account_manager,area,brand,partner_brand,last_purchase,purchases,total_va
 وزارة العمل,AM 1 - Ministries,Next-gen firewall / network security,Sophos,True,2026-10-28,1,9700.01,SOPHOS XGS 3300,مايا الاولى للبرمجيات,2026003937-02,
 وزارة العدل,"AM 6 - Justice, Cyber & Digital",Network switching and Wi-Fi,Juniper,False,2026-11-15,3,40593.03,ADT-PS1,الافاق لتكنولوجيا ربط الشبكات,2026002723-02,
 وزارة التربية والتعليم,AM 4 - Health & Education,Next-gen firewall / network security,Fortinet,True,2026-11-16,3,482128.48,Renewal of FortiGate 2601F UTP Licenses for 3 years,شركة اوفتك للانظمه المكتبيه والبنكيه ذ0م0م,2026003112-01,
-الجامعة الألمانية الأردنية,AM 4 - Health & Education,Servers and storage,Dell,False,2026-11-16,2,274200.32,Disk Expansion SSD Line,شركة التشابك للاعمال التكنولوجيه,2026003492-01,
+الجامعة الألمانية الأردنية,AM 4 - Health & Education,Servers and storage,Dell,False,2026-11-16,2,274200.32,Disk Expansion HDD Line,شركة التشابك للاعمال التكنولوجيه,2026003492-01,
 الجامعة الألمانية الأردنية,AM 4 - Health & Education,Servers and storage,IBM,False,2026-11-16,1,835.2,Tape Media Cartridges (,شركة التشابك للاعمال التكنولوجيه,2026003492-01,
 وزارة المالية,AM 2 - Finance & Revenue,Servers and storage,Oracle,False,2026-11-17,1,48000.0,X86 server maintenance,زين تك سوليوشنس - الاردن,2026003219-01,yes
 وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital",Servers and storage,HPE,True,2026-11-18,1,954765.84,HPE PROLIANT DL360 G12 FOR NUTANIX,الشركة الاردنية للانظمة الالكترونية,2026003095-04,yes
@@ -146,3 +144,5 @@ entity,account_manager,area,brand,partner_brand,last_purchase,purchases,total_va
 وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital",Servers and storage,NetApp,False,2026-11-18,1,334184.4,LOT3: Hyper-V Cluster,الافاق لتكنولوجيا ربط الشبكات,2026003095-04,yes
 وزارة العدل,"AM 6 - Justice, Cyber & Digital",Servers and storage,Microsoft,False,2026-11-25,1,3002.08,صيانة قواعد البيانات SQL SERVER المحلية لمدة سنة ميلادية واحدة,الوتين الرقمية للانظمة الالكترونية,2026004317-00,
 وزارة الداخلية,"AM 6 - Justice, Cyber & Digital",Next-gen firewall / network security,F5,True,2026-12-07,1,20167.76,شراء تجديد رخص الحماية الخاصة باجهزة الحماية من نوع F5,شركة اللوازم العلميه والطبيه,2026004661-00,
+وزارة المالية,AM 2 - Finance & Revenue,Servers and storage,HPE,True,2026-12-17,2,54218.4,صيانة وتحديث الخوادم الرئيسية وملحقاتها في وزارة المالية لمدة سنة ميلادية,شركة اللوازم العلميه والطبيه,2026002296-01,yes
+دائرة المشتريات الحكومية,AM 2 - Finance & Revenue,Other infrastructure / cyber,IBM,False,2026-12-17,2,125280.0,IBM Db2 Standard Edition Cartridge,الاردنيه لاداره الانظمه والاعمال والوكالات,2026003245-01,
