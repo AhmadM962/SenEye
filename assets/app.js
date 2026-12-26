@@ -522,6 +522,12 @@
           box.appendChild(el('br'));
           if (/^https?:\/\//.test(String(r.url || ''))) { const a = el('a', null, r.title); a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; box.appendChild(a); }
           else box.appendChild(document.createTextNode(r.title));
+          const pg = ((D.tender_pages || {}).pages || []).find((p) => String(r.url || '').includes('tendNo=' + p.tender_no.split('-')[0] + '&'));
+          if (r.kind === 'tender' && pg) {
+            const go = el('a', 'tp-link', 'What it asks for'); go.href = '#tender-' + pg.tender_no;
+            go.addEventListener('click', () => { const c = document.getElementById('tender-' + pg.tender_no); if (c) c.open = true; });
+            box.appendChild(el('br')); box.appendChild(go);
+          }
           return box;
         } },
         { key: 'entity', label: 'Entity', cls: 'ar', sortVal: (r) => r.entity },
@@ -529,6 +535,88 @@
         { key: 'why', label: 'Why', cls: 'wrap muted' },
       ],
     });
+  }
+
+  // ---------- Open tender pages (seneye/build_tender_pages.py) ----------
+  function drawPages() {
+    const mount = document.getElementById('pages_list');
+    if (!mount) return;
+    const today = new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 16).replace('T', ' ');   // Amman time
+    const src = D.tender_pages || {};
+    const rows = byAm(src.pages || []).filter((p) => (p.closes.length > 10 ? p.closes >= today : p.closes >= today.slice(0, 10)));
+    const day = (s) => { const d = new Date(s.slice(0, 10) + 'T00:00:00Z'); return isNaN(d) ? s : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) + (s.length > 10 ? ', ' + s.slice(11) : ''); };
+    const left = (s) => Math.round((Date.parse(s.slice(0, 10)) - Date.parse(today.slice(0, 10))) / 864e5);
+    say('take_pages', rows.length
+      ? [`${fmtInt(rows.length)} ${rows.length === 1 ? 'tender is' : 'tenders are'} open in our solution areas. The next one closes ${day(rows[0].closes)}.`, src.built ? ` Read on ${day(src.built)}.` : '']
+      : [src.built ? `No open tenders for this selection. Read on ${day(src.built)}.` : 'No tender pages yet.']);
+    mount.replaceChildren();
+    const list = (title, items, cls) => {
+      if (!items || !items.length) return null;
+      const b = el('div', 'tp-col ' + (cls || '')); b.appendChild(el('h4', null, title));
+      const u = el('ul'); items.forEach((t) => u.appendChild(el('li', null, t))); b.appendChild(u); return b;
+    };
+    rows.forEach((p, i) => {
+      const card = el('details', 'details card tp'); card.id = 'tender-' + p.tender_no; if (i === 0 && rows.length < 3) card.open = true;
+      const n = left(p.closes);
+      const sum = el('summary');
+      const head = el('span', 'tp-head'); const t = el('b', null, p.title); t.dir = 'auto'; head.appendChild(t);
+      const e = el('span', 'muted', p.entity); e.dir = 'auto'; head.appendChild(e); sum.appendChild(head);
+      sum.appendChild(pill(n <= 0 ? 'closes today' : n === 1 ? '1 day left' : `${n} days left`, n <= 7 ? 'warn' : 'ok'));
+      card.appendChild(sum);
+      const body = el('div', 'tp-body');
+      if (p.title_en) body.appendChild(el('p', 'muted', p.title_en));
+      const dl = el('dl', 'tp-facts');
+      const put = (k, v, where) => {
+        if (!v) return; const cell = el('div'); cell.appendChild(el('dt', 'muted', k)); const dd = el('dd', null, v);
+        if (where) { const w = el('span', 'muted', ` page ${where.page}`); w.title = `${where.doc}: ${where.quote}`; dd.appendChild(w); }
+        cell.appendChild(dd); dl.appendChild(cell);
+      };
+      put('Offers close', day(p.closes)); put('Questions until', p.questions_until ? day(p.questions_until) : ''); put('Offers from', p.offers_from ? day(p.offers_from) : '');
+      put('Bid bond', p.bid_bond || 'not found'); put('Tender copy', p.copy_price); put('Offer stays valid', p.offer_valid);
+      (p.facts || []).forEach((f) => put(f.label, f.value, f));
+      put('Joint bids', p.joint_bids === 'yes' ? 'allowed' : p.joint_bids === 'no' ? 'not listed as allowed' : '');
+      put('Solution area', p.area); put('Brands named', (p.brands || []).join(', '));
+      body.appendChild(dl);
+      if ((p.demands || []).length) {
+        body.appendChild(el('h4', null, 'What bidders must show'));
+        const ul = el('ul', 'tp-dem');
+        p.demands.forEach((d) => {
+          const li = el('li'); li.appendChild(el('b', null, d.label));
+          li.appendChild(el('span', 'muted', ` ${d.doc}, page ${d.page}`));
+          const q = el('blockquote', null, d.quote); q.dir = 'auto'; li.appendChild(q); ul.appendChild(li);
+        });
+        body.appendChild(ul);
+      }
+      const cols = el('div', 'tp-cols');
+      [list('Speaks for bidding', p.for, 'ok'), list('Speaks against', p.against, 'bad'), list('Check first', p.unknown, 'warn')].forEach((c) => c && cols.appendChild(c));
+      body.appendChild(cols);
+      if ((p.rivals || []).length) {
+        body.appendChild(el('h4', null, 'Who usually bids for this kind of work'));
+        const ul = el('ul', 'tp-riv');
+        p.rivals.forEach((r) => {
+          const li = el('li'); const b = el('b', null, r.name); b.dir = 'auto'; li.appendChild(b);
+          const bits = [`${r.bids} similar ${r.bids === 1 ? 'bid' : 'bids'}, ${r.won} won`];
+          if (r.brand) bits.push(`${r.brand} on the same brand`);
+          if (r.here) bits.push(`${r.here} at this buyer`);
+          li.appendChild(el('span', 'muted', ' ' + bits.join(' · '))); ul.appendChild(li);
+        });
+        body.appendChild(ul);
+      }
+      if ((p.previous || []).length) {
+        body.appendChild(el('h4', null, 'Earlier contracts like this at the same buyer'));
+        const ul = el('ul', 'tp-riv');
+        p.previous.forEach((r) => {
+          const li = el('li'); const b = el('b', null, r.title); b.dir = 'auto'; li.appendChild(b);
+          li.appendChild(el('span', 'muted', ` ${r.date} · ${fmtInt(r.value)} JOD · ${r.winner}`)); ul.appendChild(li);
+        });
+        body.appendChild(ul);
+      }
+      const foot = el('p', 'muted'); foot.appendChild(document.createTextNode('JONEPS ')); foot.appendChild(tenderNo({ tender_no: p.tender_no, joneps_url: p.url }));
+      body.appendChild(foot); card.appendChild(body); mount.appendChild(card);
+    });
+    if (!rows.length) mount.appendChild(el('div', 'card empty', 'No open tenders for this selection.'));
+    const want = decodeURIComponent(location.hash.slice(1));
+    if (want.startsWith('tender-')) { const c = document.getElementById(want); if (c) { c.open = true; c.scrollIntoView(); } }
   }
 
   function drawRenewals() {
@@ -1401,7 +1489,7 @@
     drawPricing(); drawSeniors(); drawH2H(); drawLocks(); drawCompetition(); drawOutside(); drawPipeline(); drawBudget(); drawDonors();
   }
   function drawAll() {
-    drawKpis(); drawTop(); drawRenewals(); drawMarket(); drawSeniors(); drawH2H(); drawPricing(); drawLocks(); drawCompetition();
+    drawKpis(); drawTop(); drawPages(); drawRenewals(); drawMarket(); drawSeniors(); drawH2H(); drawPricing(); drawLocks(); drawCompetition();
     drawInsights(); drawEntities(); drawCompetitors(); drawInstalledBase(); drawTenders(); drawOutside(); drawPipeline(); drawBudget(); drawDonors(); drawBadges();
   }
 
@@ -1531,6 +1619,7 @@
     const counts = {
       renewals: [byAm(D.renewals || []).filter(inRenewalWindow).length, 'renewals due in the next 12 months'],
       top: [byAm(D.top || []).filter(isOpenKind).length, 'open tenders now', true],
+      pages: [byAm((D.tender_pages || {}).pages || []).filter((r) => r.closes.slice(0, 10) >= today).length, 'open now', true],
       outside: [byAm(D.outside || []).filter((r) => r.deadline && r.deadline >= today).length, 'open now', true],
       donors: [byAm(D.donors || []).filter((r) => r.open === 'yes').length, 'open now', true],
       pipeline: [byAm(D.pipeline || []).filter((r) => r.fiscal_year >= today.slice(0, 4) && r.status !== 'tendered' && r.status !== 'possibly tendered').length, 'planned items not tendered yet'],
@@ -1584,13 +1673,20 @@
     if (m.joneps_published_to && (Date.now() - new Date(m.joneps_published_to + 'T00:00:00Z')) > 14 * 864e5) {
       document.querySelectorAll('[data-asof]').forEach((e) => e.classList.add('stale'));
     }
+    const run = (D.heartbeat || [])[0], line = document.getElementById('monitor_run');
+    if (run && run.last_good_run && line) {
+      const late = Date.now() - Date.parse(run.last_good_run) > 30 * 36e5;
+      line.textContent = `Daily monitor last ran ${fmtDay(run.last_good_run.slice(0, 10))}, ${run.last_good_run.slice(11, 16)}` + (late ? '. It is late: new tenders may be missing' : '');
+      line.hidden = false; line.classList.toggle('stale', late);
+    }
   }
 
   const files = ['tenders', 'renewals', 'seniors_it', 'coverage', 'competitors', 'installed_base',
     'prices', 'price_tenders', 'head_to_head', 'brand_specs', 'buyers'];
-  const optional = ['outside', 'pipeline', 'it_budget', 'budget_projects', 'donors', 'donor_winners', 'meta', 'top'];  // missing file: the section shows empty instead of the page failing
-  Promise.all([...files.map((f) => d3.csv(`data/${f}.csv`)), ...optional.map((f) => d3.csv(`data/${f}.csv`).catch(() => []))])
-    .then((sets) => { D = Object.fromEntries([...files, ...optional].map((f, i) => [f, sets[i]])); drawAsOf(); drawAll(); })
+  const optional = ['outside', 'pipeline', 'it_budget', 'budget_projects', 'donors', 'donor_winners', 'meta', 'top', 'heartbeat'];  // missing file: the section shows empty instead of the page failing
+  Promise.all([...files.map((f) => d3.csv(`data/${f}.csv`)), ...optional.map((f) => d3.csv(`data/${f}.csv`).catch(() => [])),
+    d3.json('data/tender_pages.json').catch(() => null)])
+    .then((sets) => { D = Object.fromEntries([...files, ...optional, 'tender_pages'].map((f, i) => [f, sets[i]])); drawAsOf(); drawAll(); })
     .catch((err) => {
       console.error(err);
       document.querySelectorAll('.chart, [id$="_table"]').forEach((h) => { h.replaceChildren(el('div', 'empty', 'The data could not load.')); });

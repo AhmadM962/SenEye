@@ -1,0 +1,40 @@
+name: Monitor alarm
+
+# Opens an issue when the tender monitor on the office PC has not run well for 30 hours, and closes it when it is back.
+# It runs at GitHub, so it also notices when the PC is off. The heartbeat is written by daily_site.py after each run.
+on:
+  schedule:
+    - cron: "0 14 * * *"   # 17:00 in Amman
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the last good run with the time now
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          title="Tender monitor has stopped"
+          last=$(tail -n 1 data/heartbeat.csv | cut -d, -f2)
+          age=999
+          if [ -n "$last" ]; then age=$(( ( $(date +%s) - $(date -d "$last" +%s) ) / 3600 )); fi
+          open=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          echo "last good run: ${last:-none} | $age hours ago | open issue: ${open:-none}"
+          if [ "$age" -gt 30 ]; then
+            if [ -z "$open" ]; then
+              gh issue create --title "$title" --assignee "$OWNER" --body "The last good run was ${last:-never recorded} (Amman time). New tenders are not being found.
+
+          Check that the PC is on and online. Then open Task Scheduler and run \"SenEye Tender Monitor\", or look at the newest file in C:\\tender-monitor\\logs.
+
+          This issue closes by itself after the next good run."
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "The monitor ran again at $last."
+          fi

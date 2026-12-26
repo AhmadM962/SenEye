@@ -1,0 +1,475 @@
+{
+ "built": "2026-12-26 21:59",
+ "pages": [
+  {
+   "tender_no": "2026005194-00",
+   "title": "العطاء الخاص بـتقديم خدمات الدعم الفني والصيانة وتجديد الرخص لإدارة هوية المستخدم (IDM)",
+   "title_en": "Providing technical support, maintenance, and license renewal services for the User Identity Management (IDM).",
+   "entity": "وزارة الاقتصاد الرقمي والريادة",
+   "account_manager": "AM 6 - Justice, Cyber & Digital",
+   "client": "yes",
+   "fit": "core",
+   "area": "Identity and access management",
+   "published": "2026-12-15",
+   "closes": "2026-12-28 12:00",
+   "questions_until": "2026-12-20 12:00",
+   "offers_from": "2026-12-20 12:01",
+   "copy_price": "500 JOD",
+   "bid_bond": "40,000 JOD",
+   "offer_valid": "90, but JONEPS says months; probably days",
+   "joint_bids": "no",
+   "facts": [
+    {
+     "key": "performance_bond",
+     "label": "Performance bond",
+     "value": "10%",
+     "doc": "وثيفة شراء خدمات.pdf",
+     "page": 82,
+     "quote": "قيمة تأمين حسن التنفيذ [%10] :من قيمة العقد."
+    }
+   ],
+   "demands": [
+    {
+     "key": "partner",
+     "label": "Vendor partnership",
+     "hard": true,
+     "doc": "IDM Lice Ren SOWمرفق رقم 1.pdf",
+     "page": 4,
+     "quote": "… qualified bidders who have a direct contact with bit4ID and IBM; (Partner with IBM and either partner or conducting a subcontract with …"
+    },
+    {
+     "key": "support247",
+     "label": "Support round the clock",
+     "hard": false,
+     "doc": "IDM Lice Ren SOWمرفق رقم 1.pdf",
+     "page": 6,
+     "quote": "… in Annex4 (Licenses) and Annex 4.2 (Hardware) Modee seeks an 24x7 support and maintenance services for the NATIONAL IDENTITY MANAGEMENT software and equipment’s mentioned …"
+    },
+    {
+     "key": "references",
+     "label": "Similar past projects",
+     "hard": true,
+     "doc": "IDM Lice Ren SOWمرفق رقم 1.pdf",
+     "page": 10,
+     "quote": "… the installed platform.  Provide historical experience in one similar projects in the last 5 years.)  Provide the appropriate escalation …"
+    }
+   ],
+   "brands": [
+    "IBM",
+    "Lenovo"
+   ],
+   "docs": [
+    "IDM Lice Ren SOWمرفق رقم 1.pdf",
+    "اعلان دعوة العطاء.pdf",
+    "وثيفة شراء خدمات.pdf"
+   ],
+   "unread": [],
+   "rivals": [
+    {
+     "name": "العامه للحاسبات والالكترونيات",
+     "bids": 7,
+     "won": 6,
+     "brand": 7,
+     "here": 2
+    },
+    {
+     "name": "الاردنيه لاداره الانظمه والاعمال والوكالات",
+     "bids": 6,
+     "won": 3,
+     "brand": 5,
+     "here": 2
+    },
+    {
+     "name": "زين تك سوليوشنس - الاردن",
+     "bids": 3,
+     "won": 2,
+     "brand": 3,
+     "here": 2
+    },
+    {
+     "name": "شركة التشابك للاعمال التكنولوجيه",
+     "bids": 3,
+     "won": 1,
+     "brand": 3,
+     "here": 2
+    },
+    {
+     "name": "شركة باء ميم باء للتكنولوجيا",
+     "bids": 4,
+     "won": 0,
+     "brand": 3,
+     "here": 1
+    },
+    {
+     "name": "الشركة الاردنية للانظمة الالكترونية",
+     "bids": 2,
+     "won": 2,
+     "brand": 2,
+     "here": 2
+    }
+   ],
+   "usual": {
+    "area": {
+     "median": 3,
+     "tenders": 7
+    },
+    "buyer": {
+     "median": 4.0,
+     "tenders": 26
+    }
+   },
+   "previous": [],
+   "url": "https://www.joneps.gov.jo/ep/invt/ServiceDetails.do?tendNo=2026005194&tendSeq=00&frameworkAgreementSeq=&tendCategCd=EP1311&workType=&intrlLocalTypeCd=EP0061&tendMthodCd=EP0021&invtYn=Y&searchConditions=",
+   "for": [
+    "In a solution area Seniors IT sells",
+    "Names brands on Seniors IT's vendor list: Lenovo",
+    "The buyer is on Seniors IT's client list"
+   ],
+   "against": [
+    "Names brands not on Seniors IT's vendor list: IBM",
+    "Asks for proof of a vendor partnership or a manufacturer's letter",
+    "Asks for similar past projects"
+   ],
+   "unknown": [
+    "Cybersecurity work: check the National Cyber Security Center licence or prior approval"
+   ]
+  },
+  {
+   "tender_no": "2026004320-03",
+   "title": "عمل نسخ احتياطية لنظام الاتصال الصوتي في مطار الملكة علياء الدولي",
+   "title_en": "",
+   "entity": "هيئة تنظيم الطيران المدني",
+   "account_manager": "AM 3 - Regulators & Agencies",
+   "client": "",
+   "fit": "core",
+   "area": "Backup and recovery",
+   "published": "2026-12-14",
+   "closes": "2026-12-29 10:59",
+   "questions_until": "2026-12-20 12:00",
+   "offers_from": "2026-12-25 12:01",
+   "copy_price": "25 JOD",
+   "bid_bond": "3% of the offer",
+   "offer_valid": "120 days",
+   "joint_bids": "no",
+   "facts": [],
+   "demands": [],
+   "brands": [],
+   "docs": [
+    "الشروط الخاصة نسخ احتياطية.pdf",
+    "الشروط العامة معتمد.pdf",
+    "مسح0587.pdf"
+   ],
+   "unread": [
+    "مسح0587.pdf"
+   ],
+   "rivals": [
+    {
+     "name": "زين تك سوليوشنس - الاردن",
+     "bids": 8,
+     "won": 3,
+     "brand": 0,
+     "here": 0
+    },
+    {
+     "name": "شركة اسناد لتكنولوجيا المعلومات ذ0م0م-برو تكنولوجي",
+     "bids": 7,
+     "won": 4,
+     "brand": 0,
+     "here": 0
+    },
+    {
+     "name": "العامه للحاسبات والالكترونيات",
+     "bids": 5,
+     "won": 2,
+     "brand": 0,
+     "here": 0
+    },
+    {
+     "name": "شركة القزحية للتكنولوجيا",
+     "bids": 5,
+     "won": 0,
+     "brand": 0,
+     "here": 0
+    },
+    {
+     "name": "الشركة الاردنية للانظمة الالكترونية",
+     "bids": 4,
+     "won": 1,
+     "brand": 0,
+     "here": 0
+    },
+    {
+     "name": "بولاريس التكنولوجيه",
+     "bids": 3,
+     "won": 2,
+     "brand": 0,
+     "here": 0
+    }
+   ],
+   "usual": {
+    "area": {
+     "median": 2,
+     "tenders": 21
+    },
+    "buyer": null
+   },
+   "previous": [],
+   "url": "https://www.joneps.gov.jo/ep/invt/GoodsDetails.do?tendNo=2026004320&tendSeq=03&frameworkAgreementSeq=&tendCategCd=EP1311&workType=&intrlLocalTypeCd=EP0061&tendMthodCd=EP0021&invtYn=Y&searchConditions=",
+   "for": [
+    "In a solution area Seniors IT sells",
+    "2 bidders are typical for this kind of work (21 tenders)"
+   ],
+   "against": [],
+   "unknown": [
+    "Could not read: مسح0587.pdf",
+    "No partner, project or staff conditions were found in the readable documents. Check them before relying on this"
+   ]
+  },
+  {
+   "tender_no": "2026004884-02",
+   "title": "عطاء توريد وتركيب وتشغيل المبدلات (Switch) الشبكية وكوابل الألياف الضوئية ولوازمها",
+   "title_en": "",
+   "entity": "هيئة الطاقة الذرية الاردنية",
+   "account_manager": "AM 3 - Regulators & Agencies",
+   "client": "",
+   "fit": "core",
+   "area": "Network switching and Wi-Fi",
+   "published": "2026-12-15",
+   "closes": "2027-01-17 12:00",
+   "questions_until": "2027-01-01 03:00",
+   "offers_from": "2027-01-03 09:00",
+   "copy_price": "50 JOD",
+   "bid_bond": "3% of the offer",
+   "offer_valid": "3 months",
+   "joint_bids": "yes",
+   "facts": [
+    {
+     "key": "term",
+     "label": "Delivery or contract period",
+     "value": "60 working days",
+     "doc": "المواصفات النهائية.docx",
+     "page": 1,
+     "quote": "… الخاصة مدة التنفيذ: [60 يوم عمل]؛ مدة الضمان: [3 سنوات]؛ زمن …"
+    }
+   ],
+   "demands": [],
+   "brands": [],
+   "docs": [
+    "المواصفات النهائية.docx"
+   ],
+   "unread": [],
+   "rivals": [
+    {
+     "name": "الافاق لتكنولوجيا ربط الشبكات",
+     "bids": 12,
+     "won": 6,
+     "brand": 0,
+     "here": 0
+    },
+    {
+     "name": "ش البحرينيه الاردنية للتقنيه والاتصالات",
+     "bids": 10,
+     "won": 3,
+     "brand": 0,
+     "here": 0
+    },
+    {
+     "name": "المصفوفه لتكنولوجيا الاعمال",
+     "bids": 7,
+     "won": 2,
+     "brand": 0,
+     "here": 0
+    },
+    {
+     "name": "شركة التشابك للاعمال التكنولوجيه",
+     "bids": 6,
+     "won": 1,
+     "brand": 0,
+     "here": 0
+    },
+    {
+     "name": "شركه جلوبال ون اتصالات سابقا",
+     "bids": 6,
+     "won": 1,
+     "brand": 0,
+     "here": 0
+    },
+    {
+     "name": "مؤسسة التردد الفائق للانظمة الكهربائية والميكانيكية",
+     "bids": 6,
+     "won": 1,
+     "brand": 0,
+     "here": 0
+    }
+   ],
+   "usual": {
+    "area": {
+     "median": 3,
+     "tenders": 41
+    },
+    "buyer": {
+     "median": 2.5,
+     "tenders": 4
+    }
+   },
+   "previous": [],
+   "url": "https://www.joneps.gov.jo/ep/invt/GoodsDetails.do?tendNo=2026004884&tendSeq=02&frameworkAgreementSeq=&tendCategCd=EP1311&workType=&intrlLocalTypeCd=EP0061&tendMthodCd=EP0021&invtYn=Y&searchConditions=",
+   "for": [
+    "In a solution area Seniors IT sells",
+    "Joint bids are allowed"
+   ],
+   "against": [],
+   "unknown": [
+    "No partner, project or staff conditions were found in the readable documents. Check them before relying on this"
+   ]
+  },
+  {
+   "tender_no": "2026005310-00",
+   "title": "تصميم وتوريد وتركيب مركز عمليات الامن السيبراني",
+   "title_en": "Design, Deliver, Install and Commission of Enterprise SOC",
+   "entity": "شركة الكهرباء الوطنية",
+   "account_manager": "AM 5 - Municipalities & State Companies",
+   "client": "yes",
+   "fit": "core",
+   "area": "SIEM / SOC",
+   "published": "2026-12-22",
+   "closes": "2027-01-24 14:00",
+   "questions_until": "2027-01-20 14:00",
+   "offers_from": "2027-01-21 08:00",
+   "copy_price": "250 JOD",
+   "bid_bond": "19,200 JOD",
+   "offer_valid": "90 days",
+   "joint_bids": "yes",
+   "facts": [
+    {
+     "key": "performance_bond",
+     "label": "Performance bond",
+     "value": "10%",
+     "doc": "عطاء 91-2026 مركز امن سيبراني.pdf",
+     "page": 4,
+     "quote": "( )%10من قيمة الإحالة ضمان الأداء (كفالة التنفيذ) -القيمة"
+    },
+    {
+     "key": "maintenance_bond",
+     "label": "Maintenance bond",
+     "value": "5%",
+     "doc": "عطاء 91-2026 مركز امن سيبراني.pdf",
+     "page": 4,
+     "quote": "( )%5من قيمة الإحالة لمدة 3سنوات كفالة إص ح العيوب (كفالة الصيانة)"
+    },
+    {
+     "key": "term",
+     "label": "Delivery or contract period",
+     "value": "7 months",
+     "doc": "عطاء 91-2026 مركز امن سيبراني.pdf",
+     "page": 4,
+     "quote": "… ( 7أشهر) من تاريخ استالم كتاب الاحالة مدة الانجاز المكاتب الرئيسية-الصويفية مكان …"
+    }
+   ],
+   "demands": [
+    {
+     "key": "partner",
+     "label": "Vendor partnership",
+     "hard": true,
+     "doc": "عطاء 91-2026 مركز امن سيبراني.pdf",
+     "page": 16,
+     "quote": "… SIEM solutions through successful go-live. 2. Bidder shall submit proof of partnership with the Cisco/Splunk, valid for at least the past year from the tender date. 3. Key personnel …"
+    },
+    {
+     "key": "references",
+     "label": "Similar past projects",
+     "hard": true,
+     "doc": "عطاء 91-2026 مركز امن سيبراني.pdf",
+     "page": 16,
+     "quote": "… shall meet the following requirements: 1. Bidders shall provide at least two references of comparable size/complexity, to prove experience implementing similar size Splunk …"
+    },
+    {
+     "key": "certified",
+     "label": "Certified staff",
+     "hard": true,
+     "doc": "عطاء 91-2026 مركز امن سيبراني.pdf",
+     "page": 16,
+     "quote": "… valid for at least the past year from the tender date. 3. Key personnel of bidder’s team shall be Splunk certified. At least two key personnel assigned to the project, where each shall hold one …"
+    },
+    {
+     "key": "onsite",
+     "label": "Staff based at the buyer",
+     "hard": false,
+     "doc": "عطاء 91-2026 مركز امن سيبراني.pdf",
+     "page": 19,
+     "quote": "• Provide qualified on-site resident professionals for six months engagements dedicated to SIEM/SOC engineering, incident handling and …"
+    }
+   ],
+   "brands": [
+    "Splunk"
+   ],
+   "docs": [
+    "عطاء 91-2026 مركز امن سيبراني.pdf"
+   ],
+   "unread": [],
+   "rivals": [
+    {
+     "name": "ش البحرينيه الاردنية للتقنيه والاتصالات",
+     "bids": 4,
+     "won": 2,
+     "brand": 3,
+     "here": 0
+    },
+    {
+     "name": "الاردنيه لاداره الانظمه والاعمال والوكالات",
+     "bids": 2,
+     "won": 0,
+     "brand": 1,
+     "here": 0
+    },
+    {
+     "name": "شركة افاق حيان لتقنية المعلومات",
+     "bids": 1,
+     "won": 0,
+     "brand": 1,
+     "here": 0
+    },
+    {
+     "name": "شركة الإدراك لشبكات الكمبيوتر",
+     "bids": 1,
+     "won": 0,
+     "brand": 1,
+     "here": 0
+    },
+    {
+     "name": "زين تك سوليوشنس - الاردن",
+     "bids": 2,
+     "won": 0,
+     "brand": 0,
+     "here": 0
+    }
+   ],
+   "usual": {
+    "area": {
+     "median": 2.5,
+     "tenders": 6
+    },
+    "buyer": {
+     "median": 4,
+     "tenders": 3
+    }
+   },
+   "previous": [],
+   "url": "https://www.joneps.gov.jo/ep/invt/GoodsDetails.do?tendNo=2026005310&tendSeq=00&frameworkAgreementSeq=&tendCategCd=EP1311&workType=&intrlLocalTypeCd=EP0061&tendMthodCd=EP0021&invtYn=Y&searchConditions=",
+   "for": [
+    "In a solution area Seniors IT sells",
+    "The buyer is on Seniors IT's client list",
+    "Joint bids are allowed"
+   ],
+   "against": [
+    "Names brands not on Seniors IT's vendor list: Splunk",
+    "Asks for proof of a vendor partnership or a manufacturer's letter",
+    "Asks for similar past projects",
+    "Asks for certified staff"
+   ],
+   "unknown": [
+    "Cybersecurity work: check the National Cyber Security Center licence or prior approval"
+   ]
+  }
+ ]
+}

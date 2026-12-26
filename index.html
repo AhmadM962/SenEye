@@ -70,6 +70,7 @@
     <div class="navgroup">
       <div class="navgroup-h">Tenders</div>
       <a href="#tenders" data-group="Tenders"><span>Tenders</span><b class="navbadge" data-badge="tenders" hidden></b></a>
+      <a href="#pages" data-group="Tenders"><span>Open tender pages</span><b class="navbadge" data-badge="pages" hidden></b></a>
       <a href="#outside" data-group="Tenders"><span>Outside JONEPS</span><b class="navbadge" data-badge="outside" hidden></b></a>
       <a href="#donors" data-group="Tenders"><span>Donor-funded</span><b class="navbadge" data-badge="donors" hidden></b></a>
     </div>
@@ -93,6 +94,7 @@
       <h1>Jordan's public-sector IT market, 2025–26</h1>
       <p class="lede"><b id="k_tenders">—</b> tenders in Seniors IT's solution areas were published on JONEPS by <b id="k_entities">—</b> entities, with <b id="k_value">—</b> JOD awarded so far, and <b id="k_ren">—</b> licence and support contracts are due for renewal in the next 12 months.</p>
       <p class="asof" data-asof hidden></p>
+      <p class="asof" id="monitor_run" hidden></p>
       <div class="tiles hero-tiles">
         <div class="tile"><div class="k">In-scope tenders</div><div class="v" id="t_tenders">—</div><div class="n"><span id="t_core">—</span> core · <span id="t_adj">—</span> adjacent</div></div>
         <div class="tile"><div class="k">Awarded (JOD)</div><div class="v" id="t_value">—</div><div class="n">final award decisions only</div></div>
@@ -303,6 +305,16 @@
       <details class="about"><summary>About this data</summary><p>Every core and adjacent tender, newest first. "Partner needed" flags work Seniors IT would subcontract, such as cabling, server rooms or power. A tender number opens that tender on JONEPS.</p></details>
     </div>
     <details class="details card"><summary>Browse all <span data-count="tenders_table">—</span> tenders</summary><div id="tenders_table"></div></details>
+  </section>
+
+  <section id="pages" class="sect">
+    <div class="sect-head">
+      <div class="eyebrow">Tenders · open now</div>
+      <h2>What each open tender asks for</h2>
+      <p class="take" id="take_pages"></p>
+      <details class="about"><summary>About these pages</summary><p>One page for every open JONEPS tender in Seniors IT's solution areas, rebuilt after each run of the daily monitor. Dates and bonds come from the tender's JONEPS page. Conditions are read from its documents by fixed rules, with the page and the words they were found in. Scanned or garbled files can hide a condition, so read the document before relying on a page. Companies listed are those that bid on similar JONEPS tenders since 2023, not known bidders. The page gives facts only; it does not decide.</p></details>
+    </div>
+    <div id="pages_list"></div>
   </section>
 
   <section id="outside" class="sect">
