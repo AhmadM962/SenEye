@@ -565,6 +565,17 @@ def _norm_ar(s):
     return " ".join(re.sub(r"[^\w\s]", " ", s).split())
 
 
+def real_deadline(domain, published, deadline, checked):
+    """The date a notice page carries is not always the closing date. Some ministries' sites put
+    31 December on everything (the day the page expires), so it is dropped unless the notice is
+    younger than 45 days at that point; a date read in the tender document always wins."""
+    if published and (domain, published.isoformat()) in checked:
+        return checked[(domain, published.isoformat())]
+    if deadline and (deadline.month, deadline.day) == (12, 31) and (not published or (deadline - published).days > 45):
+        return None
+    return deadline
+
+
 def outside(canon):
     rows = read_data("notices.csv")
     if not rows:
@@ -576,6 +587,9 @@ def outside(canon):
     except Exception as e:  # keep the harvest's own rating if fit.py cannot load
         print(f"  (fit.py not loaded: {e})")
         fit = None
+    p = SRC / "notice_deadlines.csv"  # deadlines read in the tender documents themselves
+    checked = {(c["domain"], c["published"]): day(c["deadline"])
+               for c in csv.DictReader(open(p, encoding="utf-8-sig"))} if p.exists() else {}
     groups = {}
     for r in rows:
         if r.get("on_joneps"):
@@ -589,7 +603,7 @@ def outside(canon):
         if tier not in IN_SCOPE:
             continue
         pub = day(r.get("published"))
-        dl = day(r.get("deadline"))
+        dl = real_deadline(r["domain"], pub, day(r.get("deadline")), checked)
         if pub and pub.year < 2023:
             continue
         # one row per tender: re-postings, extensions and addenda fold into the first notice

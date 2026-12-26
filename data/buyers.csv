@@ -1,14 +1,14 @@
 entity,account_manager,tenders,tenders_2025_26,opened,low_comp,single_bidder,low_comp_share,median_bidders,awarded,median_days_to_award,cancelled,cancel_rate,client
-المركز الوطني للأمن السيبراني,"AM 6 - Justice, Cyber & Digital",85,29,73,38,15,0.521,2,58,74.5,11,0.129,yes
+المركز الوطني للأمن السيبراني,"AM 6 - Justice, Cyber & Digital",85,29,73,28,9,0.384,3,58,74.5,11,0.129,yes
 وزارة المالية / الجمارك الاردنية,AM 2 - Finance & Revenue,78,25,43,18,9,0.419,3,34,133.5,7,0.09,
-وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital",65,36,39,11,1,0.282,3,15,117,7,0.108,yes
+وزارة الاقتصاد الرقمي والريادة,"AM 6 - Justice, Cyber & Digital",65,36,41,8,1,0.195,3,15,117,7,0.108,yes
 وزارة الصحة,AM 4 - Health & Education,57,31,35,21,15,0.6,2,23,62,13,0.228,yes
 وزارة العدل,"AM 6 - Justice, Cyber & Digital",54,31,40,28,20,0.7,1.5,36,51.5,4,0.074,
 وزارة التربية والتعليم,AM 4 - Health & Education,50,20,29,15,3,0.517,2,9,88,14,0.28,
 دائرة الأراضي والمساحة,AM 2 - Finance & Revenue,44,20,28,20,17,0.714,1,23,31,8,0.182,
 هيئة تنظيم قطاع الاتصالات,AM 3 - Regulators & Agencies,39,19,25,20,16,0.8,1,8,334,5,0.128,yes
 وزارة الخارجية وشؤون المغتربين,AM 1 - Ministries,35,29,30,22,14,0.733,2,23,39,2,0.057,
-دائرة المشتريات الحكومية,AM 2 - Finance & Revenue,27,10,17,13,8,0.765,2,14,172,2,0.074,
+دائرة المشتريات الحكومية,AM 2 - Finance & Revenue,26,10,16,13,8,0.812,1.5,13,166,2,0.077,
 الجامعة الألمانية الأردنية,AM 4 - Health & Education,19,15,15,7,2,0.467,3,14,121.5,3,0.158,
 شركة الكهرباء الوطنية,AM 5 - Municipalities & State Companies,19,19,3,1,0,0.333,4,0,,0,0.0,yes
 وزارة المالية / دائرة ضريبة الدخل والمبيعات,AM 2 - Finance & Revenue,17,6,8,5,4,0.625,1.5,6,301.5,2,0.118,
@@ -19,18 +19,14 @@ entity,account_manager,tenders,tenders_2025_26,opened,low_comp,single_bidder,low
 وزارة التعليم العالي و البحث العلمي,AM 4 - Health & Education,9,5,8,6,5,0.75,1,3,24,1,0.111,
 المؤسسة الإستهلاكية المدنية,AM 5 - Municipalities & State Companies,7,3,5,3,0,0.6,2,1,41,0,0.0,
 هيئة الطاقة الذرية الاردنية,AM 3 - Regulators & Agencies,6,6,4,2,0,0.5,2.5,3,65,1,0.167,
-المؤسسة العامة للاسكان والتطوير الحضري,AM 5 - Municipalities & State Companies,6,2,3,0,0,0.0,3,0,,0,0.0,
-وزارة الأشغال العامة والاسكان,AM 1 - Ministries,5,3,2,1,0,0.5,3,0,,0,0.0,
 هيئة تنظيم الطيران المدني,AM 3 - Regulators & Agencies,5,4,1,0,0,0.0,5,0,,0,0.0,
 وزارة الداخلية,"AM 6 - Justice, Cyber & Digital",5,4,4,4,2,1.0,1.5,2,15,0,0.0,
-بلدية عجلون الكبرى,AM 5 - Municipalities & State Companies,5,5,1,1,0,1.0,2,0,,1,0.2,
 المؤسسة العامة للغذاء والدواء,AM 4 - Health & Education,5,2,2,0,0,0.0,5.5,1,260,0,0.0,
 دائرة المكتبة الوطنية,AM 3 - Regulators & Agencies,5,3,4,1,1,0.25,4,2,33,0,0.0,
+وزارة الأشغال العامة والاسكان/قسم لجنة الشراء الرئيسية,AM 1 - Ministries,4,3,2,1,0,0.5,3,0,,0,0.0,
 بلدية معاذ بن جبل,AM 5 - Municipalities & State Companies,4,4,0,0,0,,,0,,0,0.0,
-المركز الوطني لمكافحة الأوبئة والأمراض السارية,AM 4 - Health & Education,4,3,1,0,0,0.0,7,1,99,1,0.25,
+المركز الوطني لمكافحة الأوبئة والأمراض السارية,AM 4 - Health & Education,4,3,2,0,0,0.0,5.5,1,99,1,0.25,
 رئاسة الوزراء / ديوان التشريع والرأي,"AM 6 - Justice, Cyber & Digital",3,1,0,0,0,,,0,,0,0.0,
-وزارة الزراعة,AM 1 - Ministries,3,1,2,1,1,0.5,4,2,43,0,0.0,yes
-مستشفى الأمير حمزة,AM 3 - Regulators & Agencies,3,2,2,2,0,1.0,2,1,198,1,0.333,
 دائرة قاضي القضاة,"AM 6 - Justice, Cyber & Digital",3,1,1,0,0,0.0,3,0,,0,0.0,
 مجلس الأعيان,AM 3 - Regulators & Agencies,3,1,2,1,1,0.5,2.5,1,28,1,0.333,
 وزارة الداخلية / دائرة الأحوال المدنية والجوازات,"AM 6 - Justice, Cyber & Digital",3,0,0,0,0,,,0,,0,0.0,
@@ -40,17 +36,16 @@ entity,account_manager,tenders,tenders_2025_26,opened,low_comp,single_bidder,low
 هيئة الخدمة والادارة العامة,AM 3 - Regulators & Agencies,2,1,2,1,0,0.5,3,1,126,0,0.0,
 هيئة تنظيم قطاع الطاقة والمعادن,AM 3 - Regulators & Agencies,2,2,2,1,0,0.5,3,2,84,0,0.0,
 دائرة العطاءات الحكومية,AM 2 - Finance & Revenue,2,2,2,2,2,1.0,1,0,,0,0.0,
-بنك تنمية المدن والقرى,AM 3 - Regulators & Agencies,2,1,0,0,0,,,0,,0,0.0,
+بنك تنمية المدن والقرى,AM 3 - Regulators & Agencies,2,1,1,0,0,0.0,6,0,,0,0.0,
 وزارة السياحة والآثار,AM 1 - Ministries,2,2,1,0,0,0.0,5,1,66,1,0.5,
-مستشفى الملك المؤسس عبدالله الجامعي,AM 3 - Regulators & Agencies,2,0,2,0,0,0.0,4.5,1,573,0,0.0,
-بلدية عين الباشا,AM 5 - Municipalities & State Companies,1,1,0,0,0,,,0,,0,0.0,
+مستشفى الأمير حمزة,AM 3 - Regulators & Agencies,2,1,1,1,0,1.0,2,1,198,1,0.5,
+وزارة الزراعة,AM 1 - Ministries,2,0,1,0,0,0.0,7,1,29,0,0.0,yes
 وزارة الشؤون السياسية والبرلمانية,AM 1 - Ministries,1,1,0,0,0,,,0,,1,1.0,
 هيئة الاعلام,AM 3 - Regulators & Agencies,1,1,1,1,0,1.0,2,0,,0,0.0,
 هيئة الاوراق المالية,AM 2 - Finance & Revenue,1,1,1,0,0,0.0,4,0,,0,0.0,
 بلدية معدي,AM 5 - Municipalities & State Companies,1,1,1,0,0,0.0,3,1,43,0,0.0,
 صندوق المعونة الوطنية,AM 3 - Regulators & Agencies,1,1,0,0,0,,,0,,1,1.0,
 وكالة الأنباء الأردنية,AM 3 - Regulators & Agencies,1,1,1,0,0,0.0,3,1,29,0,0.0,
-الجامعة الاردنية,AM 4 - Health & Education,1,1,1,0,0,0.0,4,0,,0,0.0,yes
 وزارة الثقافة,AM 1 - Ministries,1,1,1,0,0,0.0,8,0,,0,0.0,
 سلطة وادي الأردن,AM 5 - Municipalities & State Companies,1,1,1,1,0,1.0,2,1,54,0,0.0,
 دائرة الشؤون الفلسطينية,AM 3 - Regulators & Agencies,1,1,1,1,1,1.0,1,0,,0,0.0,
@@ -59,9 +54,9 @@ entity,account_manager,tenders,tenders_2025_26,opened,low_comp,single_bidder,low
 مؤسسة المواصفات والمقاييس,AM 5 - Municipalities & State Companies,1,0,0,0,0,,,0,,1,1.0,yes
 مجلس النواب,AM 3 - Regulators & Agencies,1,0,1,0,0,0.0,3,1,240,0,0.0,
 وزارة التنمية الاجتماعية,AM 1 - Ministries,1,0,1,0,0,0.0,3,1,32,0,0.0,
-مستشفى الجامعة الأردنية,AM 4 - Health & Education,1,0,1,0,0,0.0,5,1,148,0,0.0,
 هيئة الإستثمار,AM 3 - Regulators & Agencies,1,0,1,0,0,0.0,3,0,,0,0.0,
 صندوق التأمين الصحي المدني,AM 4 - Health & Education,1,0,1,0,0,0.0,3,0,,0,0.0,
 مؤسسة الاقراض الزراعي,AM 5 - Municipalities & State Companies,1,0,1,1,0,1.0,2,0,,0,0.0,
 صندوق التنمية والتشغيل,AM 3 - Regulators & Agencies,1,0,0,0,0,,,1,1874,0,0.0,
 دائرة الافتاء العام,AM 3 - Regulators & Agencies,1,0,0,0,0,,,0,,0,0.0,
+المؤسسة العامة للاسكان والتطوير الحضري,AM 5 - Municipalities & State Companies,1,0,0,0,0,,,0,,0,0.0,

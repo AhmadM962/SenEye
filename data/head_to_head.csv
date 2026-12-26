@@ -25,7 +25,7 @@ company_no,name,met,they_cheaper,we_cheaper,they_won,we_won,bids,wins,win_rate,w
 200012947,شركة بعد للاتصالات ذ.م.م,1,0,1,0,0,0,0,,0,,,2023000756-02
 200174741,شركة التمركز المعلوماتي للتكنولوجيا,1,0,1,0,0,4,1,0.25,117894.28,LG,Other infrastructure / cyber,2023000756-02
 200096236,النسر الاردني للامن والحماية,1,0,1,0,0,3,2,0.667,229849.51,"Matrix Shell Technologies, Telecom Defense Limited Company",Vulnerability management / penetration testing (own service),2024002746-01
-200014798,شركة اوفتك للانظمه المكتبيه والبنكيه ذ0م0م,1,0,1,0,0,14,8,0.571,2247908.68,"Fortinet, HP, Forcepoint","Next-gen firewall / network security, Data security / DLP / encryption",2025001957-03
+200014798,شركة اوفتك للانظمه المكتبيه والبنكيه ذ0م0م,1,0,1,0,0,13,7,0.538,560131.88,"Fortinet, Forcepoint, Tenable","Next-gen firewall / network security, Data security / DLP / encryption",2025001957-03
 200147494,شركة افاق حيان لتقنية المعلومات,1,0,1,0,0,4,0,0.0,0,,,2025001957-03
 100004285,احمد علي احمد البنا للانظمه الالكترونيه,1,0,1,0,0,0,0,,0,,,2025002716-00
 200068902,شركة الإدراك لشبكات الكمبيوتر,1,0,1,1,0,3,1,0.333,138650,Cybexer,Vulnerability management / penetration testing (own service),2026000745-00
